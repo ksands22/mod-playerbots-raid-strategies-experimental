@@ -26,6 +26,7 @@ void StatsCollector::Reset()
     {
         stats[i] = 0;
     }
+    feralAttackPower = 0;
 }
 
 void StatsCollector::CollectItemStats(ItemTemplate const* proto)
@@ -137,7 +138,11 @@ void StatsCollector::CollectWeaponDamageStats(ItemTemplate const* proto, Scaling
     stats[STATS_TYPE_MELEE_DPS] += dps;
     // Feral forms convert weapon DPS into attack power, so treat it as attack power for Feral Druids.
     if (cls_ == CLASS_DRUID && (type_ & CollectorType::MELEE))
-        stats[STATS_TYPE_ATTACK_POWER] += proto->getFeralBonus(extraDps);
+    {
+        float const feralBonus = proto->getFeralBonus(extraDps);
+        stats[STATS_TYPE_ATTACK_POWER] += feralBonus;
+        feralAttackPower += feralBonus;
+    }
 }
 
 void StatsCollector::CollectItemStatValues(ItemTemplate const* proto, ScalingStatDistributionEntry const* ssd,

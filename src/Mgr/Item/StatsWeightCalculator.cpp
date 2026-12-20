@@ -34,6 +34,7 @@ constexpr uint32 SPELL_POLEAXE_SPECIALIZATION = 12785;
 constexpr uint32 SPELL_NERVES_OF_COLD_STEEL = 50138;
 constexpr uint32 SPELL_SHADOW_FOCUS = 15835;
 constexpr uint32 SPELL_ARCANE_FOCUS = 12840;
+constexpr float OFF_ROLE_ITEM_PENALTY = 0.1f;
 }
 
 template <size_t Size>
@@ -102,6 +103,9 @@ float StatsWeightCalculator::CalculateItem(uint32 itemId, int32 randomPropertyId
     if (randomPropertyIds != 0)
         CalculateRandomProperty(randomPropertyIds, itemId);
 
+    // Judged before the overflow clamp, which can zero expertise or armor penetration.
+    bool const offRole = HasOffRoleStats();
+
     bool const checkSetBonus = enable_item_set_bonus_;
     std::array<float, STATS_TYPE_MAX> setBonusStats{};
     std::array<float, STATS_TYPE_MAX> setBonusBaseline{};
@@ -151,7 +155,47 @@ float StatsWeightCalculator::CalculateItem(uint32 itemId, int32 randomPropertyId
     if (sPlayerbotAIConfig.PreferredSpecWeapons && slot >= 0 && proto->Class == ITEM_CLASS_WEAPON)
         weight_ *= ApplyPreferredSpecWeapons(proto, slot);
 
+    // Shared ratings and weapon DPS would otherwise let a higher item level beat role-appropriate gear.
+    if (offRole && weight_ > 0.0f)
+        weight_ *= OFF_ROLE_ITEM_PENALTY;
+
     return weight_;
+}
+
+bool StatsWeightCalculator::IsOffRoleItem(uint32 itemId, int32 randomPropertyId)
+{
+    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+    if (!proto)
+        return false;
+
+    Reset();
+    collector_->CollectItemStats(proto);
+    if (randomPropertyId != 0)
+        CalculateRandomProperty(randomPropertyId, itemId);
+
+    return HasOffRoleStats();
+}
+
+bool StatsWeightCalculator::HasOffRoleStats() const
+{
+    float const* stats = collector_->stats;
+
+    bool const physical = stats[STATS_TYPE_AGILITY] > 0 || stats[STATS_TYPE_STRENGTH] > 0 ||
+                          stats[STATS_TYPE_ATTACK_POWER] - collector_->feralAttackPower > 0 ||
+                          stats[STATS_TYPE_ARMOR_PENETRATION] > 0 || stats[STATS_TYPE_EXPERTISE] > 0;
+    bool const caster = stats[STATS_TYPE_INTELLECT] > 0 || stats[STATS_TYPE_SPIRIT] > 0 ||
+                        stats[STATS_TYPE_SPELL_POWER] > 0 || stats[STATS_TYPE_HEAL_POWER] > 0 ||
+                        stats[STATS_TYPE_MANA_REGENERATION] > 0 || stats[STATS_TYPE_SPELL_PENETRATION] > 0;
+
+    if (type_ & CollectorType::SPELL)
+        return physical && !caster;
+
+    // Older tank gear pairs spell power with defense and no physical stat.
+    bool const tank = (type_ & CollectorType::MELEE_TANK) &&
+                      (stats[STATS_TYPE_DEFENSE] > 0 || stats[STATS_TYPE_DODGE] > 0 || stats[STATS_TYPE_PARRY] > 0 ||
+                       stats[STATS_TYPE_BLOCK_RATING] > 0 || stats[STATS_TYPE_BLOCK_VALUE] > 0);
+
+    return caster && !physical && !tank;
 }
 
 float StatsWeightCalculator::CalculateEnchant(uint32 enchantId, uint32 weaponDelay, bool isRanged)

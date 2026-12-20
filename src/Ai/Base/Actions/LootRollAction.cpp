@@ -12,6 +12,7 @@
 #include "ObjectMgr.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "StatsWeightCalculator.h"
 
 bool LootRollAction::Execute(Event /*event*/)
 {
@@ -65,7 +66,7 @@ bool LootRollAction::Execute(Event /*event*/)
                 case ITEM_CLASS_WEAPON:
                 case ITEM_CLASS_ARMOR:
                     if (usage == ITEM_USAGE_EQUIP || usage == ITEM_USAGE_REPLACE || usage == ITEM_USAGE_BAD_EQUIP)
-                        vote = NEED;
+                        vote = StatsWeightCalculator(bot).IsOffRoleItem(itemId, randomProperty) ? GREED : NEED;
                     else if (usage != ITEM_USAGE_NONE)
                         vote = GREED;
                     break;

@@ -76,6 +76,7 @@ public:
 
 public:
     float stats[STATS_TYPE_MAX];
+    float feralAttackPower;  // Share of stats[STATS_TYPE_ATTACK_POWER] that comes from weapon DPS in feral forms
 
 private:
     void CollectWeaponDamageStats(ItemTemplate const* proto, ScalingStatValuesEntry const* ssv);

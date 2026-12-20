@@ -32,6 +32,8 @@ public:
     float CalculateItem(uint32 itemId, int32 randomPropertyId = 0, int32 slot = -1);
     float CalculateEnchant(uint32 enchantId, uint32 weaponDelay = 0, bool isRanged = false);
     int32 PickBestRandomPropertyId(uint32 itemId);
+    // True when the item's primary stats all belong to another role (physical on a caster, caster on a melee).
+    bool IsOffRoleItem(uint32 itemId, int32 randomPropertyId = 0);
 
     void SetOverflowPenalty(bool apply) { enable_overflow_penalty_ = apply; }
     void SetItemSetBonus(bool apply) { enable_item_set_bonus_ = apply; }
@@ -60,6 +62,7 @@ public:
 
     void ApplyOverflowPenalty(Player* player);
     void ApplyWeightFinetune(Player* player);
+    bool HasOffRoleStats() const;
 
 private:
     Player* player_;
