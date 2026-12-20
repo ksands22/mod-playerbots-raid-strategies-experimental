@@ -53,7 +53,7 @@ void AiObjectContext::BuildSharedActionContexts(
     actionContexts.Add(new RaidHyjalActionContext());
     actionContexts.Add(new RaidBlackTempleActionContext());
     actionContexts.Add(new RaidZulAmanActionContext());
-    actionContexts.Add(new RaidSunwellPlateauActionContext());
+    actionContexts.Add(new RaidSwpActionContext());
     actionContexts.Add(new RaidZulGurubActionContext());
     actionContexts.Add(new RaidNaxxActionContext());
     actionContexts.Add(new RaidOsActionContext());

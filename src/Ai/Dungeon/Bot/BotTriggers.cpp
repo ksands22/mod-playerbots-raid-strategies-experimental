@@ -8,6 +8,7 @@
 #include "BotShared.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BotShared;
 using namespace EncounterHelpers;
@@ -17,14 +18,14 @@ using namespace EncounterHelpers;
 bool FreywinnIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, BOT_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "high botanist freywinn");
+            FindThreatTarget(bot, "high botanist freywinn");
 }
 
 // Thorngrin the Tender
 
 bool ThorngrinHellfireTrigger::IsActive()
 {
-    Unit* thorngrin = AI_VALUE2(Unit*, "find target", "thorngrin the tender");
+    Unit* thorngrin = FindThreatTarget(bot, "thorngrin the tender");
     if (!thorngrin || !thorngrin->HasAura(SPELL_HELLFIRE))
         return false;
 
@@ -36,5 +37,5 @@ bool ThorngrinHellfireTrigger::IsActive()
 bool WarpSplinterIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, BOT_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "warp splinter");
+            FindThreatTarget(bot, "warp splinter");
 }

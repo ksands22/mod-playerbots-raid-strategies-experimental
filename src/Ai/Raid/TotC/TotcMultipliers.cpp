@@ -7,6 +7,7 @@
 #include "TotcMultipliers.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "TotcHelpers.h"
 
 using namespace EncounterHelpers;
@@ -19,7 +20,7 @@ float TrialOfTheCrusaderMultiplier::GetValue(Action* action)
 
     // Gormok: the tank with the Impale stacks lets the other tank keep him rather than taunting back.
     if (IsTauntAction(bot, action) && GetDifficultyAuraStacks(bot, SPELL_IMPALE) >= IMPALE_SWAP_STACKS &&
-        AI_VALUE2(Unit*, "find target", "gormok the impaler"))
+        FindThreatTarget(bot, "gormok the impaler"))
     {
         return 0.0f;
     }

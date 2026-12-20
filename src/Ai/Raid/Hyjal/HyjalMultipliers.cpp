@@ -12,6 +12,7 @@
 #include "HyjalHelpers.h"
 #include "ReachTargetActions.h"
 #include "ShamanActions.h"
+#include "ThreatHelpers.h"
 #include "ThreatManager.h"
 
 using namespace HyjalHelpers;
@@ -108,7 +109,7 @@ float RageWinterchillMeleeControlAvoidanceMultiplier::GetValueInEncounter(Action
         return 1.0f;
     }
 
-    Unit* winterchill = AI_VALUE2(Unit*, "find target", "rage winterchill");
+    Unit* winterchill = FindThreatTarget(bot, "rage winterchill");
     if (!winterchill)
         return 1.0f;
 
@@ -138,7 +139,7 @@ float RageWinterchillRangedControlAvoidanceMultiplier::GetValueInEncounter(Actio
     if (dynamic_cast<AttackAction*>(action))
         return 1.0f;
 
-    if (!AI_VALUE2(Unit*, "find target", "rage winterchill"))
+    if (!FindThreatTarget(bot, "rage winterchill"))
         return 1.0f;
 
     if (dynamic_cast<AvoidAoeAction*>(action))
@@ -162,7 +163,7 @@ float AnetheronDisableAssistTargetingMultiplier::GetValueInEncounter(Action* act
     if (isTankAssist && IsInfernalTank(bot))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "anetheron") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "anetheron") ? 0.0f : 1.0f;
 }
 
 // Keep non-Infernal tanks from inadvertently grabbing aggro with Consecration, Thunder Clap, etc.
@@ -193,7 +194,7 @@ float AnetheronInfernalTargetRunToPositionMultiplier::GetValueInEncounter(Action
     if (dynamic_cast<AnetheronBringInfernalToInfernalTankAction*>(action))
         return 1.0f;
 
-    Unit* anetheron = AI_VALUE2(Unit*, "find target", "anetheron");
+    Unit* anetheron = FindThreatTarget(bot, "anetheron");
     if (!anetheron || anetheron->GetVictim() == bot)
         return 1.0f;
 
@@ -217,7 +218,7 @@ float AnetheronControlMovementMultiplier::GetValueInEncounter(Action* action)
     if (dynamic_cast<SetBehindTargetAction*>(action))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "anetheron") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "anetheron") ? 0.0f : 1.0f;
 }
 
 float AnetheronControlMisdirectionMultiplier::GetValueInEncounter(Action* action)
@@ -231,7 +232,7 @@ float AnetheronControlMisdirectionMultiplier::GetValueInEncounter(Action* action
     if (!dynamic_cast<CastMisdirectionOnMainTankAction*>(action))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "anetheron") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "anetheron") ? 0.0f : 1.0f;
 }
 
 // Kaz'rogal
@@ -253,7 +254,7 @@ float KazrogalControlLowManaMovementMultiplier::GetValueInEncounter(Action* acti
     if (dynamic_cast<KazrogalMoveAwayFromGroupAction*>(action))
         return 1.0f;
 
-    Unit* kazrogal = AI_VALUE2(Unit*, "find target", "kaz'rogal");
+    Unit* kazrogal = FindThreatTarget(bot, "kaz'rogal");
     if (!kazrogal || kazrogal->GetVictim() == bot)
         return 1.0f;
 
@@ -278,7 +279,7 @@ float KazrogalKeepAspectOfTheViperActiveMultiplier::GetValueInEncounter(Action* 
         return 1.0f;
     }
 
-    if (!AI_VALUE2(Unit*, "find target", "kaz'rogal"))
+    if (!FindThreatTarget(bot, "kaz'rogal"))
         return 1.0f;
 
     return bot->GetPower(POWER_MANA) <= MARK_REJOIN_MANA ? 0.0f : 1.0f;
@@ -303,7 +304,7 @@ float AzgalorDisableAutoTargetingAndPositioningMultiplier::GetValueInEncounter(A
     if (dynamic_cast<SetBehindTargetAction*>(action))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "azgalor") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "azgalor") ? 0.0f : 1.0f;
 }
 
 float AzgalorDoomedBotPrioritizePositioningMultiplier::GetValueInEncounter(Action* action)
@@ -340,7 +341,7 @@ float AzgalorMeleeDpsControlAvoidanceMultiplier::GetValueInEncounter(Action* act
     if (dynamic_cast<AzgalorDetermineDpsPriorityAction*>(action))
         return 1.0f;
 
-    if (!AI_VALUE2(Unit*, "find target", "azgalor"))
+    if (!FindThreatTarget(bot, "azgalor"))
         return 1.0f;
 
     return IsNearRainOfFire(botAI, RAIN_OF_FIRE_CONTROL_RADIUS) ? 0.0f : 1.0f;
@@ -363,7 +364,7 @@ float AzgalorRangedControlAvoidanceMultiplier::GetValueInEncounter(Action* actio
     if (dynamic_cast<AzgalorDetermineDpsPriorityAction*>(action))
         return 1.0f;
 
-    if (!AI_VALUE2(Unit*, "find target", "azgalor"))
+    if (!FindThreatTarget(bot, "azgalor"))
         return 1.0f;
 
     return IsNearRainOfFire(botAI, RAIN_OF_FIRE_CONTROL_RADIUS) ? 0.0f : 1.0f;
@@ -385,7 +386,7 @@ float ArchimondeControlDoomfireAvoidanceMultiplier::GetValueInEncounter(Action* 
         return 1.0f;
     }
 
-    if (!AI_VALUE2(Unit*, "find target", "archimonde"))
+    if (!FindThreatTarget(bot, "archimonde"))
         return 1.0f;
 
     if (dynamic_cast<AvoidAoeAction*>(action))
@@ -413,7 +414,7 @@ float ArchimondeSetTremorTotemMultiplier::GetValueInEncounter(Action* action)
         return 1.0f;
     }
 
-    Unit* archimonde = AI_VALUE2(Unit*, "find target", "archimonde");
+    Unit* archimonde = FindThreatTarget(bot, "archimonde");
     if (!archimonde || archimonde->GetHealthPct() > BOSS_ENGAGED_HEALTH_PCT)
         return 1.0f;
 

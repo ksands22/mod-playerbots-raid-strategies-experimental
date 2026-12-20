@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "SPShared.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace SPShared;
@@ -17,5 +18,5 @@ using namespace SPShared;
 bool MennuIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, SP_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "mennu the betrayer");
+            FindThreatTarget(bot, "mennu the betrayer");
 }

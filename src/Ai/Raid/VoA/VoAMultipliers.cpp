@@ -7,6 +7,7 @@
 #include "VoAMultipliers.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "VoATriggers.h"
 
 float ToravonFrostbiteMultiplier::GetValue(Action* action)
@@ -16,5 +17,5 @@ float ToravonFrostbiteMultiplier::GetValue(Action* action)
         EncounterHelpers::GetAuraStackAmount(bot, SPELL_TORAVON_FROSTBITE) < TORAVON_FROSTBITE_SWAP_STACKS)
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "toravon the ice watcher") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "toravon the ice watcher") ? 0.0f : 1.0f;
 }

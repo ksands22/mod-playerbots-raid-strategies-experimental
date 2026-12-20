@@ -8,6 +8,7 @@
 #include "DMShared.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace DMShared;
 using namespace EncounterHelpers;
@@ -17,7 +18,7 @@ using namespace EncounterHelpers;
 bool ImmoltharIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, DM_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "immol'thar");
+            FindThreatTarget(bot, "immol'thar");
 }
 
 // Prince Tortheldrin
@@ -27,7 +28,7 @@ bool TortheldrinWhirlwindTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* tortheldrin = AI_VALUE2(Unit*, "find target", "prince tortheldrin");
+    Unit* tortheldrin = FindThreatTarget(bot, "prince tortheldrin");
     if (!tortheldrin || !tortheldrin->HasAura(SPELL_TORTHELDRIN_WHIRLWIND))
         return false;
 

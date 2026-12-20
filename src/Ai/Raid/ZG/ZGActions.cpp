@@ -9,6 +9,7 @@
 #include "Playerbots.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include "ZGHelpers.h"
 #include <array>
 
@@ -49,7 +50,7 @@ bool ZgJeklikSpreadAction::Execute(Event /*event*/)
 
 bool ZgVenoxisMoveAwayAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "high priest venoxis");
+    Unit* boss = FindThreatTarget(bot, "high priest venoxis");
     if (!boss)
         return false;
 
@@ -86,7 +87,7 @@ bool ZgMandokirStopAttackingAction::Execute(Event /*event*/)
 
 bool ZgTankUnitAction::Execute(Event event)
 {
-    Unit* unit = AI_VALUE2(Unit*, "find target", _unitName);
+    Unit* unit = FindThreatTarget(bot, _unitName);
     if (!unit)
         return false;
 
@@ -104,7 +105,7 @@ bool ZgGahzrankaAvoidBreathAction::isUseful()
 
 bool ZgGrilekKiteAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "gri'lek");
+    Unit* boss = FindThreatTarget(bot, "gri'lek");
     if (!boss)
         return false;
 

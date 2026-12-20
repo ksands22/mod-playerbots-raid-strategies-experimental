@@ -7,6 +7,7 @@
 #include "ZGTriggers.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "Timer.h"
 #include "ZGHelpers.h"
 
@@ -51,7 +52,7 @@ bool ZgJeklikSpreadTrigger::IsActive()
     if (PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    if (!IsJeklikPriestPhase(AI_VALUE2(Unit*, "find target", "high priestess jeklik")))
+    if (!IsJeklikPriestPhase(FindThreatTarget(bot, "high priestess jeklik")))
         return false;
 
     return GetNearestPlayerInRadius(bot, JEKLIK_SPREAD_DISTANCE) != nullptr;
@@ -59,7 +60,7 @@ bool ZgJeklikSpreadTrigger::IsActive()
 
 bool ZgVenoxisSnakeFormTooCloseTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "high priest venoxis");
+    Unit* boss = FindThreatTarget(bot, "high priest venoxis");
     if (!IsVenoxisSnakeForm(boss) || boss->GetVictim() == bot)
         return false;
 
@@ -72,7 +73,7 @@ bool ZgThekalTigerTrigger::IsActive()
     if (!PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "high priest thekal");
+    Unit* boss = FindThreatTarget(bot, "high priest thekal");
     if (!boss || IsThekalCouncilPhase(boss))
         return false;
 
@@ -80,7 +81,7 @@ bool ZgThekalTigerTrigger::IsActive()
     if (victim && victim->GetEntry() == NPC_ZULIAN_TIGER)
         return false;
 
-    return AI_VALUE2(Unit*, "find target", "zulian tiger") != nullptr;
+    return FindThreatTarget(bot, "zulian tiger") != nullptr;
 }
 
 bool ZgMandokirGazeTrigger::IsActive()
@@ -94,7 +95,7 @@ bool ZgOhganNotTankedTrigger::IsActive()
     if (!PlayerbotAI::IsAssistTankOfIndex(bot, 0, true))
         return false;
 
-    Unit* ohgan = AI_VALUE2(Unit*, "find target", "ohgan");
+    Unit* ohgan = FindThreatTarget(bot, "ohgan");
     return ohgan && ohgan->IsAlive() && ohgan->GetVictim() != bot;
 }
 
@@ -117,7 +118,7 @@ bool ZgHakkarPoisonousCloudTrigger::IsActive()
     if (bot->HasAura(SPELL_POISONOUS_BLOOD))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "hakkar");
+    Unit* boss = FindThreatTarget(bot, "hakkar");
     if (!boss || boss->GetVictim() == bot)
         return false;
 
@@ -132,7 +133,7 @@ bool ZgHakkarSonPullTrigger::IsActive()
     if (!PlayerbotAI::IsAssistTankOfIndex(bot, 0, true) || bot->HasAura(SPELL_POISONOUS_BLOOD))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "hakkar");
+    Unit* boss = FindThreatTarget(bot, "hakkar");
     bool const engaged = boss && boss->IsAlive() && boss->IsInCombat();
     uint32 const now = getMSTime();
 
@@ -159,7 +160,7 @@ bool ZgGahzrankaNotTankedTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "gahz'ranka");
+    Unit* boss = FindThreatTarget(bot, "gahz'ranka");
     Unit* victim = boss ? boss->GetVictim() : nullptr;
     if (!victim || victim == bot)
         return false;
@@ -182,14 +183,14 @@ bool ZgGahzrankaNotTankedTrigger::IsActive()
 
 bool ZgGahzrankaNotVictimTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "gahz'ranka");
+    Unit* boss = FindThreatTarget(bot, "gahz'ranka");
     return boss && boss->GetVictim() != bot;
 }
 
 bool ZgGrilekPursuedTrigger::IsActive()
 {
     // During Avatar his target holds a million threat for the pursuit; it runs, tank or not.
-    Unit* boss = AI_VALUE2(Unit*, "find target", "gri'lek");
+    Unit* boss = FindThreatTarget(bot, "gri'lek");
     return boss && boss->HasAura(SPELL_GRILEK_AVATAR) && boss->GetVictim() == bot &&
            bot->GetDistance2d(boss) < GRILEK_KITE_DISTANCE;
 }
@@ -199,7 +200,7 @@ bool ZgCasterSpreadTrigger::IsActive()
     if (PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    if (!AI_VALUE2(Unit*, "find target", "gri'lek") && !AI_VALUE2(Unit*, "find target", "wushoolay"))
+    if (!FindThreatTarget(bot, "gri'lek") && !FindThreatTarget(bot, "wushoolay"))
         return false;
 
     return GetNearestPlayerInRadius(bot, CASTER_SPREAD_DISTANCE) != nullptr;
@@ -208,7 +209,7 @@ bool ZgCasterSpreadTrigger::IsActive()
 bool ZgHazzarahIllusionTrigger::IsActive()
 {
     // Illusions are immune to AoE and die to one ranged hit; ranged DPS each take the nearest.
-    if (!PlayerbotAI::IsRangedDps(bot) || !AI_VALUE2(Unit*, "find target", "hazza'rah"))
+    if (!PlayerbotAI::IsRangedDps(bot) || !FindThreatTarget(bot, "hazza'rah"))
         return false;
 
     Unit* victim = bot->GetVictim();

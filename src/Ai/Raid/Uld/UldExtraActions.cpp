@@ -9,6 +9,7 @@
 #include "Playerbots.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include "UldExtraHelpers.h"
 #include <algorithm>
 #include <array>
@@ -61,7 +62,7 @@ bool UldXtAttackBotAddAction::Execute(Event /*event*/)
 
 bool UldAuriayaStackAction::Execute(Event /*event*/)
 {
-    Unit* auriaya = AI_VALUE2(Unit*, "find target", "auriaya");
+    Unit* auriaya = FindThreatTarget(bot, "auriaya");
     if (!auriaya)
         return false;
 
@@ -94,7 +95,7 @@ bool UldInterruptAction::Execute(Event /*event*/)
 
 bool UldAlgalonTauntAction::Execute(Event event)
 {
-    Unit* algalon = AI_VALUE2(Unit*, "find target", "algalon the observer");
+    Unit* algalon = FindThreatTarget(bot, "algalon the observer");
     if (!algalon)
         return false;
 
@@ -145,7 +146,7 @@ bool UldCouncilTankAction::Execute(Event event)
 
 bool UldTauntBossAction::Execute(Event event)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", bossName);
+    Unit* boss = FindThreatTarget(bot, bossName);
     if (!boss)
         return false;
 
@@ -202,7 +203,7 @@ bool UldHodirToastyFireAction::Execute(Event /*event*/)
 
 bool UldHodirShedBitingColdAction::Execute(Event /*event*/)
 {
-    Unit* hodir = AI_VALUE2(Unit*, "find target", "hodir");
+    Unit* hodir = FindThreatTarget(bot, "hodir");
     if (!hodir || bot->isMoving())
         return false;
 

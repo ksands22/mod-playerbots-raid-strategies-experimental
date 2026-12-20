@@ -8,6 +8,7 @@
 #define PLAYERBOTS_AQ40STRATEGY_H
 
 #include "Strategy.h"
+#include <vector>
 
 class RaidAq40Strategy : public Strategy
 {
@@ -17,7 +18,10 @@ public:
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
     void AppendTargetExclusions(GuidSet& exclusions, TargetValueExclusionType type) override;
-    bool HasTargetExclusions() const override { return true; }
+
+private:
+    GuidSet _exclusions;
+    uint32 _exclusionsTime = 0;
 };
 
 #endif

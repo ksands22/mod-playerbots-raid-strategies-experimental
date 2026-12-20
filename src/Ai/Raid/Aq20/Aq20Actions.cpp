@@ -8,6 +8,7 @@
 #include "Aq20Helpers.h"
 #include "Aq20Utils.h"
 #include "EncounterHelpers.h"
+#include "ThreatHelpers.h"
 #include <cmath>
 
 using namespace Aq20Helpers;
@@ -15,7 +16,7 @@ using namespace EncounterHelpers;
 
 bool Aq20UseCrystalAction::Execute(Event /*event*/)
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "ossirian the unscarred"))
+    if (Unit* boss = FindThreatTarget(bot, "ossirian the unscarred"))
     {
         if (GameObject* crystal = RaidAq20Utils::GetNearestCrystal(boss))
         {
@@ -69,7 +70,7 @@ bool Aq20CcMarkAction::Execute(Event /*event*/)
 
 bool Aq20KurinnaxxTauntAction::Execute(Event event)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "kurinnaxx");
+    Unit* boss = FindThreatTarget(bot, "kurinnaxx");
     if (!boss)
         return false;
 
@@ -81,7 +82,7 @@ bool Aq20KurinnaxxTauntAction::Execute(Event event)
 
 bool Aq20MoamDrainManaAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "moam");
+    Unit* boss = FindThreatTarget(bot, "moam");
     if (!boss)
         return false;
 

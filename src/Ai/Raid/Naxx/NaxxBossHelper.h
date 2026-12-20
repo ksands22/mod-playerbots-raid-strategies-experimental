@@ -19,6 +19,7 @@
 #include "ScriptedCreature.h"
 #include "SharedDefines.h"
 #include "Spell.h"
+#include "ThreatHelpers.h"
 #include "Timer.h"
 #include <array>
 #include <string>
@@ -42,7 +43,7 @@ public:
 
         if (!_unit)
         {
-            _unit = AI_VALUE2(Unit*, "find target", _name);
+            _unit = FindThreatTarget(bot, _name);
             if (!_unit)
                 return false;
 
@@ -187,7 +188,7 @@ public:
             Reset();
 
         if (!_unit)
-            _unit = AI_VALUE2(Unit*, "find target", "kel'thuzad");
+            _unit = FindThreatTarget(bot, "kel'thuzad");
 
         return _unit != nullptr;
     }
@@ -227,7 +228,7 @@ public:
             Reset();
 
         if (!_unit)
-            _unit = AI_VALUE2(Unit*, "find target", "instructor razuvious");
+            _unit = FindThreatTarget(bot, "instructor razuvious");
 
         return _unit != nullptr;
     }
@@ -255,7 +256,7 @@ public:
 
         if (!_unit)
         {
-            _unit = AI_VALUE2(Unit*, "find target", "sapphiron");
+            _unit = FindThreatTarget(bot, "sapphiron");
             if (!_unit)
                 return false;
         }
@@ -382,7 +383,7 @@ public:
 
         if (!_unit)
         {
-            _unit = AI_VALUE2(Unit*, "find target", "gluth");
+            _unit = FindThreatTarget(bot, "gluth");
             if (!_unit)
                 return false;
         }
@@ -448,7 +449,7 @@ public:
             Reset();
 
         if (!_unit)
-            _unit = AI_VALUE2(Unit*, "find target", "loatheb");
+            _unit = FindThreatTarget(bot, "loatheb");
 
         return _unit != nullptr;
     }
@@ -479,11 +480,11 @@ public:
 
         if (!_sir)
         {
-            _sir = AI_VALUE2(Unit*, "find target", "sir zeliek");
+            _sir = FindThreatTarget(bot, "sir zeliek");
             if (!_sir)
                 return false;
         }
-        _lady = AI_VALUE2(Unit*, "find target", "lady blaumeux");
+        _lady = FindThreatTarget(bot, "lady blaumeux");
         return true;
     }
     void Reset()
@@ -570,12 +571,12 @@ public:
 
         if (!_unit)
         {
-            _unit = AI_VALUE2(Unit*, "find target", "thaddius");
+            _unit = FindThreatTarget(bot, "thaddius");
             if (!_unit)
                 return false;
         }
-        feugen = AI_VALUE2(Unit*, "find target", "feugen");
-        stalagg = AI_VALUE2(Unit*, "find target", "stalagg");
+        feugen = FindThreatTarget(bot, "feugen");
+        stalagg = FindThreatTarget(bot, "stalagg");
         return true;
     }
     // Stalagg and Feugen only feign death: they stay alive at 1 HP, flagged NOT_SELECTABLE, until

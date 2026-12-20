@@ -7,6 +7,7 @@
 #include "NaxxActions.h"
 #include "NaxxHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include <algorithm>
 #include <cmath>
 
@@ -40,7 +41,7 @@
 bool NaxxPatchwerkSoakAction::Execute(Event /*event*/)
 {
     // Hateful Strike soakers hold the boss's second and third threat in melee.
-    Unit* patchwerk = AI_VALUE2(Unit*, "find target", "patchwerk");
+    Unit* patchwerk = FindThreatTarget(bot, "patchwerk");
     if (!patchwerk)
         return false;
 

@@ -8,6 +8,7 @@
 #include "Playerbots.h"
 #include "SMActions.h"
 #include "SMHelpers.h"
+#include "ThreatHelpers.h"
 
 using namespace SMShared;
 
@@ -19,7 +20,7 @@ float DoanDetonationMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<DoanAvoidDetonationAction*>(action))
         return 1.0f;
 
-    if (!IsDoanDetonating(AI_VALUE2(Unit*, "find target", "arcanist doan")))
+    if (!IsDoanDetonating(FindThreatTarget(bot, "arcanist doan")))
         return 1.0f;
 
     return 0.0f;
@@ -35,7 +36,7 @@ float HerodWhirlwindMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<HerodAvoidWhirlwindAction*>(action))
         return 1.0f;
 
-    if (!IsHerodWhirlwinding(AI_VALUE2(Unit*, "find target", "herod")))
+    if (!IsHerodWhirlwinding(FindThreatTarget(bot, "herod")))
         return 1.0f;
 
     return 0.0f;

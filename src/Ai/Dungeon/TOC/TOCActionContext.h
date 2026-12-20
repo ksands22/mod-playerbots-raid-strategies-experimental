@@ -7,7 +7,6 @@
 #ifndef PLAYERBOTS_TOCACTIONCONTEXT_H
 #define PLAYERBOTS_TOCACTIONCONTEXT_H
 
-#include "Action.h"
 #include "NamedObjectContext.h"
 #include "TOCActions.h"
 

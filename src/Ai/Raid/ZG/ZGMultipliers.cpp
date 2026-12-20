@@ -9,6 +9,8 @@
 #include "GenericSpellActions.h"
 #include "Playerbots.h"
 #include "ReachTargetActions.h"
+#include "ThreatHelpers.h"
+#include "TotemsShamanStrategy.h"
 #include "ZGActions.h"
 #include "ZGHelpers.h"
 
@@ -16,7 +18,7 @@ using namespace ZulGurubHelpers;
 
 float VenoxisSnakeFormMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "high priest venoxis");
+    Unit* boss = FindThreatTarget(bot, "high priest venoxis");
     if (!IsVenoxisSnakeForm(boss) || boss->GetVictim() == bot)
         return 1.0f;
 
@@ -74,14 +76,26 @@ float HakkarPoisonousBloodMultiplier::GetValue(Action* action)
     std::string const spell = spellAction->getSpell();
 
     // Poisonous Blood turns Blood Siphon against Hakkar, so nobody cures it.
-    if (IsPoisonCureSpell(spell))
+    // Abolish Poison and Cleansing Totem keep removing poison after the cast, so they wait out the whole fight.
+    if (spell == "abolish poison" || spell == "cleansing totem")
+        return FindThreatTarget(bot, "hakkar") ? 0.0f : 1.0f;
+
+    // Call of the Elements drops whatever the water slot of the totem bar holds.
+    if (spell == "call of the elements")
     {
-        Unit* target = action->GetTarget();
+        ActionButton const* water = bot->GetActionButton(TOTEM_BAR_SLOT_WATER);
+        bool const cleansingInSlot =
+            water && water->GetType() == ACTION_BUTTON_SPELL && water->GetAction() == CLEANSING_TOTEM[0];
+        return cleansingInSlot && FindThreatTarget(bot, "hakkar") ? 0.0f : 1.0f;
+    }
+
+    // Stoneform cleanses the dwarf itself.
+    if (IsPoisonCureSpell(spell) || spell == "stoneform")
+    {
+        Unit* target = spell == "stoneform" ? bot : action->GetTarget();
         if (target && target->HasAura(SPELL_POISONOUS_BLOOD))
             return 0.0f;
     }
-    else if (spell == "cleansing totem" && AI_VALUE2(Unit*, "find target", "hakkar"))
-        return 0.0f;
 
     return 1.0f;
 }
@@ -93,7 +107,7 @@ float GrilekPursuitMultiplier::GetValue(Action* action)
         !dynamic_cast<CastReachTargetSpellAction*>(action))
         return 1.0f;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "gri'lek");
+    Unit* boss = FindThreatTarget(bot, "gri'lek");
     if (boss && boss->HasAura(SPELL_GRILEK_AVATAR) && boss->GetVictim() == bot)
         return 0.0f;
 

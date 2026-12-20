@@ -7,6 +7,7 @@
 #include "ZFTriggers.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "ZFShared.h"
 
 using namespace EncounterHelpers;
@@ -17,7 +18,7 @@ using namespace ZFShared;
 bool AntusulIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, ZF_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "antu'sul");
+            FindThreatTarget(bot, "antu'sul");
 }
 
 // Witch Doctor Zum'rah
@@ -25,5 +26,5 @@ bool AntusulIsActiveTrigger::IsActive()
 bool ZumrahIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, ZF_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "witch doctor zum'rah");
+            FindThreatTarget(bot, "witch doctor zum'rah");
 }

@@ -9,13 +9,18 @@
 
 #include "Multiplier.h"
 
-// Princess Theradras
+class MaraudonHazardApproachMultiplier : public Multiplier
+{
+public:
+    MaraudonHazardApproachMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "maraudon hazard approach") {}
+    float GetValue(Action* action) override;
+};
 
+// Princess Theradras
 class TheradrasDustFieldMultiplier : public Multiplier
 {
 public:
     TheradrasDustFieldMultiplier(PlayerbotAI* botAI) : Multiplier(botAI, "theradras dust field") {}
-
     float GetValue(Action* action) override;
 };
 

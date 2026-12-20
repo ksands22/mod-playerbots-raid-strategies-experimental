@@ -17,6 +17,7 @@
 #include "ReachTargetActions.h"
 #include "RogueActions.h"
 #include "ShamanActions.h"
+#include "ThreatHelpers.h"
 #include "ThreatManager.h"
 #include "WarriorActions.h"
 #include "ZAActions.h"
@@ -124,12 +125,12 @@ float ZulAmanAvoidWhirlwindMultiplier::GetValueInEncounter(Action* action)
 
     Unit* boss = nullptr;
     uint32 whirlwind = 0;
-    if (Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin"))
+    if (Unit* zuljin = FindThreatTarget(bot, "zul'jin"))
     {
         boss = zuljin;
         whirlwind = Id(ZaSpells::SPELL_ZULJIN_WHIRLWIND);
     }
-    else if (Unit* malacrass = AI_VALUE2(Unit*, "find target", "hex lord malacrass"))
+    else if (Unit* malacrass = FindThreatTarget(bot, "hex lord malacrass"))
     {
         boss = malacrass;
         whirlwind = Id(ZaSpells::SPELL_HEX_LORD_WHIRLWIND);
@@ -227,8 +228,8 @@ float ZulAmanControlMisdirectionMultiplier::GetValueInEncounter(Action* action)
     if (!dynamic_cast<CastMisdirectionOnMainTankAction*>(action))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "nalorakk") ||
-        AI_VALUE2(Unit*, "find target", "halazzi") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "nalorakk") ||
+        FindThreatTarget(bot, "halazzi") ? 0.0f : 1.0f;
 }
 
 // CombatFormationMoveAction is the action for the "disperse" command. It is also the parent class
@@ -263,7 +264,7 @@ float AkilzonStayInEyeOfTheStormMultiplier::GetValueInEncounter(Action* action)
     if (!IsHazardousMovement(action))
         return 1.0f;
 
-    Unit* akilzon = AI_VALUE2(Unit*, "find target", "akil'zon");
+    Unit* akilzon = FindThreatTarget(bot, "akil'zon");
     if (!akilzon)
         return 1.0f;
 
@@ -291,7 +292,7 @@ float JanalaiStayAwayFromFireBombsMultiplier::GetValueInEncounter(Action* action
     if (dynamic_cast<JanalaiAvoidFireBombsAction*>(action))
         return 1.0f;
 
-    Unit* janalai = AI_VALUE2(Unit*, "find target", "jan'alai");
+    Unit* janalai = FindThreatTarget(bot, "jan'alai");
     if (!janalai)
         return 1.0f;
 
@@ -326,7 +327,7 @@ float HalazziDisableAutoDpsTargetingMultiplier::GetValueInEncounter(Action* acti
         return 1.0f;
     }
 
-    return AI_VALUE2(Unit*, "find target", "halazzi") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "halazzi") ? 0.0f : 1.0f;
 }
 
 // Hex Lord Malacrass
@@ -348,8 +349,13 @@ float HexLordMalacrassUnstableAfflictionMultiplier::GetValueInEncounter(Action* 
     }
     else if (bot->getClass() == CLASS_PALADIN)
     {
+        // Cleanse also dispels magic when it is cast for a poison or disease.
         if (!dynamic_cast<CastCleanseMagicOnPartyAction*>(action) &&
-            !dynamic_cast<CastCleanseMagicAction*>(action))
+            !dynamic_cast<CastCleanseMagicAction*>(action) &&
+            !dynamic_cast<CastCleansePoisonOnPartyAction*>(action) &&
+            !dynamic_cast<CastCleansePoisonAction*>(action) &&
+            !dynamic_cast<CastCleanseDiseaseOnPartyAction*>(action) &&
+            !dynamic_cast<CastCleanseDiseaseAction*>(action))
         {
             return 1.0f;
         }
@@ -359,11 +365,13 @@ float HexLordMalacrassUnstableAfflictionMultiplier::GetValueInEncounter(Action* 
         return 1.0f;
     }
 
-    Unit* malacrass = AI_VALUE2(Unit*, "find target", "hex lord malacrass");
+    Unit* malacrass = FindThreatTarget(bot, "hex lord malacrass");
     if (!malacrass)
         return 1.0f;
 
-    Unit* target = AI_VALUE2(Unit*, "party member to dispel", DISPEL_MAGIC);
+    // Mass Dispel's action target is the current target, not a party member.
+    Unit* target = dynamic_cast<CastMassDispelAction*>(action)
+        ? AI_VALUE2(Unit*, "party member to dispel", DISPEL_MAGIC) : action->GetTarget();
     return target && target->HasAura(Id(ZaSpells::SPELL_UNSTABLE_AFFLICTION)) ? 0.0f : 1.0f;
 }
 
@@ -378,7 +386,7 @@ float HexLordMalacrassSpellReflectionMultiplier::GetValueInEncounter(Action* act
     if (!dynamic_cast<CastSpellAction*>(action))
         return 1.0f;
 
-    Unit* malacrass = AI_VALUE2(Unit*, "find target", "hex lord malacrass");
+    Unit* malacrass = FindThreatTarget(bot, "hex lord malacrass");
     if (!malacrass)
         return 1.0f;
 
@@ -407,7 +415,7 @@ float ZuljinNoAttackingDuringPhaseChangeMultiplier::GetValueInEncounter(Action* 
         return 1.0f;
 
     // Above 80% is Phase 1.
-    Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin");
+    Unit* zuljin = FindThreatTarget(bot, "zul'jin");
     if (!zuljin || zuljin->GetHealthPct() > 80.0f)
         return 1.0f;
 
@@ -429,7 +437,7 @@ float ZuljinEagleDisableAvoidAoeMultiplier::GetValueInEncounter(Action* action)
     if (!dynamic_cast<AvoidAoeAction*>(action))
         return 1.0f;
 
-    Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin");
+    Unit* zuljin = FindThreatTarget(bot, "zul'jin");
     if (!zuljin)
         return 1.0f;
 

@@ -7,6 +7,7 @@
 #include "BFTriggers.h"
 #include "BFShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BFShared;
 
@@ -14,7 +15,7 @@ using namespace BFShared;
 
 bool KelidanBurningNovaTrigger::IsActive()
 {
-    Unit* kelidan = AI_VALUE2(Unit*, "find target", "keli'dan the breaker");
+    Unit* kelidan = FindThreatTarget(bot, "keli'dan the breaker");
     if (!kelidan || !kelidan->HasAura(SPELL_BURNING_NOVA))
         return false;
 

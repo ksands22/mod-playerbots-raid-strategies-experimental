@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "RtiTargetValue.h"
+#include "ThreatHelpers.h"
 #include "ZAHelpers.h"
 #include <algorithm>
 #include <array>
@@ -41,7 +42,7 @@ bool ZulAmanResetEncounterStatesAction::Execute(Event /*event*/)
 
 bool ZulAmanMisdirectBossToMainTankAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", _bossName);
+    Unit* boss = FindThreatTarget(bot, _bossName);
     if (!boss)
         return false;
 
@@ -60,7 +61,7 @@ bool ZulAmanMisdirectBossToMainTankAction::Execute(Event /*event*/)
 
 bool ZulAmanTanksPositionBossAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", _bossName);
+    Unit* boss = FindThreatTarget(bot, _bossName);
     if (!boss)
         return false;
 
@@ -90,7 +91,7 @@ bool ZulAmanSpreadRangedAction::Execute(Event /*event*/)
 
 bool ZulAmanRunAwayFromWhirlwindAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", _bossName);
+    Unit* boss = FindThreatTarget(bot, _bossName);
     if (!boss)
         return false;
 
@@ -143,7 +144,7 @@ bool AkilzonStartElectricalStormTimerAction::Execute(Event /*event*/)
 
 bool NalorakkTanksPositionBossAction::Execute(Event event)
 {
-    Unit* nalorakk = AI_VALUE2(Unit*, "find target", "nalorakk");
+    Unit* nalorakk = FindThreatTarget(bot, "nalorakk");
     if (!nalorakk)
         return false;
 
@@ -278,7 +279,7 @@ bool JanalaiMarkAmanishiHatchersAction::Execute(Event /*event*/)
 
 bool HalazziFirstAssistTankAttackSpiritLynxAction::Execute(Event event)
 {
-    if (Unit* lynx = AI_VALUE2(Unit*, "find target", "spirit of the lynx"))
+    if (Unit* lynx = FindThreatTarget(bot, "spirit of the lynx"))
     {
         if (AI_VALUE(Unit*, "current target") != lynx)
             return Attack(lynx);
@@ -312,7 +313,7 @@ bool HalazziDpsAttackTotemAndBossAction::Execute(Event /*event*/)
     }
 
     // Target priority 2: Halazzi
-    if (Unit* halazzi = AI_VALUE2(Unit*, "find target", "halazzi"))
+    if (Unit* halazzi = FindThreatTarget(bot, "halazzi"))
         return AI_VALUE(Unit*, "current target") != halazzi && Attack(halazzi);
 
     // Don't attack the Lynx.

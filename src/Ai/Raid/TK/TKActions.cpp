@@ -16,6 +16,7 @@
 #include "RtiTargetValue.h"
 #include "StatsWeightCalculator.h"
 #include "TKHelpers.h"
+#include "ThreatHelpers.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -103,7 +104,7 @@ bool CrimsonHandCenturionCastPolymorphAction::Execute(Event /*event*/)
 
 bool AlarMisdirectBossToMainTankAction::Execute(Event /*event*/)
 {
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -126,7 +127,7 @@ bool AlarBossTanksMoveBetweenPlatformsAction::Execute(Event event)
     if (!isFirstAlarTank && !IsSecondAlarTank(bot))
         return false;
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -170,7 +171,7 @@ bool AlarMeleeDpsMoveBetweenPlatformsAction::Execute(Event /*event*/)
         return false;
     }
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar || alar->GetHealthPct() <= 5.0f)
         return false;
 
@@ -195,7 +196,7 @@ bool AlarRangedAndEmberTankMoveUnderPlatformsAction::Execute(Event /*event*/)
     if (!isRanged && !isEmberTank)
         return false;
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -208,7 +209,7 @@ bool AlarRangedAndEmberTankMoveUnderPlatformsAction::Execute(Event /*event*/)
     float distFromTarget = 0.0f;
     if (isRanged)
         distFromTarget = 8.0f;
-    else if (isEmberTank && !AI_VALUE2(Unit*, "find target", "ember of al'ar"))
+    else if (isEmberTank && !FindThreatTarget(bot, "ember of al'ar"))
         distFromTarget = 20.0f;
     else
         return false;
@@ -223,7 +224,7 @@ bool AlarRangedAndEmberTankMoveUnderPlatformsAction::Execute(Event /*event*/)
 
 bool AlarAssistTanksPickUpEmbersAction::Execute(Event event)
 {
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -239,7 +240,7 @@ bool AlarAssistTanksPickUpEmbersAction::HandlePhase1Embers(Unit* alar)
     if (!IsPrimaryEmberTank(bot))
         return false;
 
-    Unit* ember = AI_VALUE2(Unit*, "find target", "ember of al'ar");
+    Unit* ember = FindThreatTarget(bot, "ember of al'ar");
     if (!ember)
         return false;
 
@@ -335,7 +336,7 @@ bool AlarAssignNonTankTargetAction::Execute(Event /*event*/)
     }
 
     if (!target)
-        target = AI_VALUE2(Unit*, "find target", "al'ar");
+        target = FindThreatTarget(bot, "al'ar");
 
     if (!target || AI_VALUE(Unit*, "current target") == target)
         return false;
@@ -396,7 +397,7 @@ bool AlarJumpFromPlatformAction::Execute(Event /*event*/)
 
 bool AlarMoveAwayFromRebirthAction::Execute(Event /*event*/)
 {
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -438,7 +439,7 @@ bool AlarSwapTanksOnBossAction::Execute(Event event)
     if (!IsFirstAlarTank(bot) && !IsSecondAlarTank(bot))
         return false;
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -456,7 +457,7 @@ bool AlarSwapTanksOnBossAction::Execute(Event event)
 
 bool AlarAvoidFlamePatchesAndDiveBombsAction::Execute(Event /*event*/)
 {
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -596,7 +597,7 @@ bool AlarAvoidFlamePatchesAndDiveBombsAction::HandleDiveBomb(Unit* alar)
 
 bool AlarManagePhaseTrackerAction::Execute(Event /*event*/)
 {
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return false;
 
@@ -620,7 +621,7 @@ bool AlarManagePhaseTrackerAction::Execute(Event /*event*/)
 // Pounding is part of why the spot is fixed, though tanking is needed in any case.
 bool VoidReaverTanksPositionBossAction::Execute(Event /*event*/)
 {
-    Unit* voidReaver = AI_VALUE2(Unit*, "find target", "void reaver");
+    Unit* voidReaver = FindThreatTarget(bot, "void reaver");
     if (!voidReaver)
         return false;
 
@@ -651,7 +652,7 @@ bool VoidReaverUseAggroDumpAbilityAction::Execute(Event /*event*/)
 
 bool VoidReaverRangedBackOffAndSpreadAction::Execute(Event /*event*/)
 {
-    Unit* voidReaver = AI_VALUE2(Unit*, "find target", "void reaver");
+    Unit* voidReaver = FindThreatTarget(bot, "void reaver");
     if (!voidReaver)
         return false;
 
@@ -671,7 +672,7 @@ bool VoidReaverRangedBackOffAndSpreadAction::Execute(Event /*event*/)
 
 bool VoidReaverAvoidArcaneOrbAction::Execute(Event /*event*/)
 {
-    Unit* voidReaver = AI_VALUE2(Unit*, "find target", "void reaver");
+    Unit* voidReaver = FindThreatTarget(bot, "void reaver");
     if (!voidReaver)
         return false;
 
@@ -752,7 +753,7 @@ bool VoidReaverAvoidArcaneOrbAction::Execute(Event /*event*/)
 
 bool HighAstromancerSolarianMainTankPickUpBossAction::Execute(Event /*event*/)
 {
-    Unit* astromancer = AI_VALUE2(Unit*, "find target", "high astromancer solarian");
+    Unit* astromancer = FindThreatTarget(bot, "high astromancer solarian");
     if (!astromancer)
         return false;
 
@@ -775,7 +776,7 @@ bool HighAstromancerSolarianTargetSolariumPriestsAction::Execute(Event /*event*/
     if (!priestsPair.first)
         return false;
 
-    if (PlayerbotAI::IsRanged(bot) && !AI_VALUE2(Unit*, "find target", "solarium agent"))
+    if (PlayerbotAI::IsRanged(bot) && !FindThreatTarget(bot, "solarium agent"))
     {
         return AI_VALUE(Unit*, "current target") != priestsPair.first &&
             Attack(priestsPair.first);
@@ -871,7 +872,7 @@ bool HighAstromancerSolarianFearWardMainTankAction::Execute(Event /*event*/)
 
 bool KaelthasSunstriderKiteThaladredAction::Execute(Event /*event*/)
 {
-    Unit* thaladred = AI_VALUE2(Unit*, "find target", "thaladred the darkener");
+    Unit* thaladred = FindThreatTarget(bot, "thaladred the darkener");
     if (!thaladred)
         return false;
 
@@ -921,12 +922,12 @@ bool KaelthasSunstriderMisdirectAdvisorsToTanksAction::Execute(Event /*event*/)
     Player* tank = nullptr;
     if (hunterIndex == 0 || hunterIndex == 2)
     {
-        advisor = AI_VALUE2(Unit*, "find target", "grand astromancer capernian");
+        advisor = FindThreatTarget(bot, "grand astromancer capernian");
         tank = GetCapernianTank(bot);
     }
     else if (hunterIndex == 1)
     {
-        advisor = AI_VALUE2(Unit*, "find target", "master engineer telonicus");
+        advisor = FindThreatTarget(bot, "master engineer telonicus");
         tank = GetGroupAssistTank(bot, 0);
     }
 
@@ -951,12 +952,12 @@ bool KaelthasSunstriderMeleeTanksPositionAdvisorsAction::Execute(Event /*event*/
     Position position;
     if (PlayerbotAI::IsMainTank(bot))
     {
-        advisor = AI_VALUE2(Unit*, "find target", "lord sanguinar");
+        advisor = FindThreatTarget(bot, "lord sanguinar");
         position = SANGUINAR_TANK_POSITION;
     }
     else // PlayerbotAI::IsAssistTankOfIndex(bot, 0, true)
     {
-        advisor = AI_VALUE2(Unit*, "find target", "master engineer telonicus");
+        advisor = FindThreatTarget(bot, "master engineer telonicus");
         position = TELONICUS_TANK_POSITION;
     }
 
@@ -969,7 +970,7 @@ bool KaelthasSunstriderMeleeTanksPositionAdvisorsAction::Execute(Event /*event*/
 
 bool KaelthasSunstriderWarlockTankPositionCapernianAction::Execute(Event /*event*/)
 {
-    Unit* capernian = AI_VALUE2(Unit*, "find target", "grand astromancer capernian");
+    Unit* capernian = FindThreatTarget(bot, "grand astromancer capernian");
     if (!capernian)
         return false;
 
@@ -989,17 +990,24 @@ bool KaelthasSunstriderWarlockTankPositionCapernianAction::Execute(Event /*event
             return true;
     }
 
+    if (bot->GetPowerPct(POWER_MANA) < CAPERNIAN_LIFE_TAP_MANA_PCT &&
+        bot->GetHealthPct() > CAPERNIAN_LIFE_TAP_HEALTH_PCT &&
+        botAI->CanCastSpell("life tap", bot) && botAI->CastSpell("life tap", bot))
+    {
+        return true;
+    }
+
     return botAI->CanCastSpell(searingPain, capernian) &&
         botAI->CastSpell(searingPain, capernian);
 }
 
 bool KaelthasSunstriderSpreadAndMoveAwayFromCapernianAction::Execute(Event /*event*/)
 {
-    Unit* capernian = AI_VALUE2(Unit*, "find target", "grand astromancer capernian");
+    Unit* capernian = FindThreatTarget(bot, "grand astromancer capernian");
     if (!capernian)
         return false;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return false;
 
@@ -1021,7 +1029,7 @@ bool KaelthasSunstriderSpreadAndMoveAwayFromCapernianAction::RangedBotsDisperse(
 {
     if (phase == PHASE_ALL_ADVISORS)
     {
-        if (AI_VALUE2(Unit*, "find target", "thaladred the darkener"))
+        if (FindThreatTarget(bot, "thaladred the darkener"))
             return false;
 
         constexpr float safeDistance = 6.0f;
@@ -1131,14 +1139,14 @@ bool KaelthasSunstriderReequipGearAction::Execute(Event event)
 
 bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
 {
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return false;
 
-    uint32 const phase = GetKaelthasTkPhase(kaelthas);
-    if (phase == PHASE_NONE)
-        return false;
+    // Select a target without attacking while the DPS hold is active.
+    bool const isDpsHeld = IsKaelthasAdvisorDpsHoldActive(botAI, kaelthas);
 
+    uint32 const phase = GetKaelthasTkPhase(kaelthas);
     bool const isPhase3 = phase == PHASE_ALL_ADVISORS;
     bool const isActiveCapernianTank = isPhase3 && IsCapernianTank(bot);
 
@@ -1147,7 +1155,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
     // Target priority 1: Thaladred, except Capernian tank during all advisors phase
     if (!isActiveCapernianTank)
     {
-        Unit* thaladred = AI_VALUE2(Unit*, "find target", "thaladred the darkener");
+        Unit* thaladred = FindThreatTarget(bot, "thaladred the darkener");
         if (IsAdvisorActive(thaladred))
         {
             target = thaladred;
@@ -1159,7 +1167,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
     // Target priority 2: Capernian for ranged only (excluding debuff Hunter)
     if (!target && PlayerbotAI::IsRangedDps(bot) && !IsSanguinarDebuffHunter(bot))
     {
-        Unit* capernian = AI_VALUE2(Unit*, "find target", "grand astromancer capernian");
+        Unit* capernian = FindThreatTarget(bot, "grand astromancer capernian");
         if (IsAdvisorActive(capernian))
         {
             target = capernian;
@@ -1171,7 +1179,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
     // Target priority 3: Sanguinar (debuff Hunter and melee move here after Thaladred)
     if (!target)
     {
-        Unit* sanguinar = AI_VALUE2(Unit*, "find target", "lord sanguinar");
+        Unit* sanguinar = FindThreatTarget(bot, "lord sanguinar");
         if (IsAdvisorActive(sanguinar))
         {
             target = sanguinar;
@@ -1184,7 +1192,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
     Unit* telonicus = nullptr;
     if (!target)
     {
-        telonicus = AI_VALUE2(Unit*, "find target", "master engineer telonicus");
+        telonicus = FindThreatTarget(bot, "master engineer telonicus");
         if (IsAdvisorActive(telonicus))
         {
             target = telonicus;
@@ -1197,7 +1205,7 @@ bool KaelthasSunstriderAssignAdvisorDpsPriorityAction::Execute(Event /*event*/)
         return false;
 
     if (AI_VALUE(Unit*, "current target") != target)
-        return Attack(target);
+        return isDpsHeld ? SelectTarget(botAI, target) : Attack(target);
 
     if (target != telonicus || telonicus->GetVictim() == bot)
         return false;
@@ -1233,7 +1241,7 @@ bool KaelthasSunstriderManageAdvisorDpsTimerAction::Execute(Event /*event*/)
     bool advisorAtFullHp = false;
     for (char const* name : advisorNames)
     {
-        Unit* advisor = AI_VALUE2(Unit*, "find target", name);
+        Unit* advisor = FindThreatTarget(bot, name);
         if (!advisor)
             continue;
 
@@ -1245,22 +1253,22 @@ bool KaelthasSunstriderManageAdvisorDpsTimerAction::Execute(Event /*event*/)
         }
     }
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return false;
 
-    std::optional<uint32>& waitStart = TkState(kaelthas->GetInstanceId()).advisorDpsWaitTimer;
+    std::optional<uint32>& holdStart = TkState(kaelthas->GetInstanceId()).advisorDpsHoldTimer;
 
     if (advisorAtFullHp)
     {
-        waitStart = ADVISOR_DPS_WAIT_NOT_STARTED;
+        holdStart = ADVISOR_DPS_HOLD_NOT_STARTED;
         return false;
     }
 
-    if (!waitStart || *waitStart != ADVISOR_DPS_WAIT_NOT_STARTED)
+    if (!holdStart || *holdStart != ADVISOR_DPS_HOLD_NOT_STARTED)
         return false;
 
-    waitStart = getMSTime();
+    holdStart = getMSTime();
     return true;
 }
 
@@ -1346,16 +1354,13 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::Execute(Event /*e
 
     if (!target)
     {
-        if (!skippedForAxe)
+        bool const isOnAxe = isMeleeDps && axe && AI_VALUE(Unit*, "current target") == axe;
+        if (!skippedForAxe && !isOnAxe)
             return didAvoidDevastation;
 
         // If every weapon still standing is inside the axe's reach, then melee should hold and
         // attack nothing rather than end up in Whirlwind range.
-        bot->AttackStop();
-        bot->InterruptSpell(CURRENT_MELEE_SPELL);
-        bot->CastStop();
-        context->GetValue<Unit*>("current target")->Set(nullptr);
-        bot->SetSelection(ObjectGuid());
+        StandDown(botAI);
         return true;
     }
 
@@ -1380,15 +1385,10 @@ bool KaelthasSunstriderAssignLegendaryWeaponDpsPriorityAction::HandleDevastation
             result = MoveAway(axe, safeDistance - currentDistance);
     }
 
+    // Just in case melee ends up on the axe despite the priority list leaving them off. The
+    // priority loop then picks the next weapon.
     if (isMeleeDps && AI_VALUE(Unit*, "current target") == axe)
-    {
-        // Just in case melee ends up on the axe despite the priority list leaving them off
-        bot->AttackStop();
-        bot->InterruptSpell(CURRENT_MELEE_SPELL);
-        bot->CastStop();
-        context->GetValue<Unit*>("current target")->Set(nullptr);
-        bot->SetSelection(ObjectGuid());
-    }
+        StandDown(botAI);
 
     return result;
 }
@@ -1523,6 +1523,16 @@ bool KaelthasSunstriderLootLegendaryWeaponsAction::LootWeapon(uint32 weaponEntry
         return MoveTo(
             TK_MAP_ID, targetX, targetY, bot->GetPositionZ(), false, false,
             false, false, MovementPriority::MOVEMENT_COMBAT, true, false);
+    }
+
+    // OpenLootAction returns true for a bare stop or dismount without opening the loot.
+    if (bot->isMoving() || bot->IsMounted())
+    {
+        if (bot->isMoving())
+            bot->StopMoving();
+        if (bot->IsMounted())
+            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+        return false;
     }
 
     OpenLootAction open(botAI);
@@ -1758,7 +1768,7 @@ bool KaelthasSunstriderUseLegendaryWeaponsAction::Execute(Event /*event*/)
 
 bool KaelthasSunstriderUseLegendaryWeaponsAction::UsePhaseshiftBulwark()
 {
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas || !kaelthas->HasAura(Id(TkSpells::SPELL_SHOCK_BARRIER)))
         return false;
 
@@ -1841,7 +1851,7 @@ bool KaelthasSunstriderTanksPositionBossAction::Execute(Event /*event*/)
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return false;
 
@@ -1871,7 +1881,7 @@ bool KaelthasSunstriderAssignFinalPhaseTargetAction::Execute(Event /*event*/)
         if (Unit* phoenix = GetAssignedPhoenix())
             return AssistTankPicksUpPhoenix(phoenix);
 
-        Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+        Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
         if (!kaelthas || kaelthas->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE))
             return false;
 
@@ -1924,7 +1934,7 @@ bool KaelthasSunstriderAssignFinalPhaseTargetAction::AssistTankPicksUpPhoenix(Un
 // Barrier, and (4) Phoenixes (ranged when they have nothing to do during Kael's RP power-up scene).
 bool KaelthasSunstriderAssignFinalPhaseTargetAction::NonTanksAssignTargetAndAvoidPhoenixes()
 {
-    Unit* phoenix = AI_VALUE2(Unit*, "find target", "phoenix");
+    Unit* phoenix = FindThreatTarget(bot, "phoenix");
     // When it "dies" and reverts to an egg, the Phoenix becomes invisible but remains alive on top
     // of the egg with 1 HP. At that point, there should be no avoidance. The aura check is the
     // most consistent as flags (like NON_ATTACKABLE) are not changed until 2s after Rebirth.
@@ -1944,7 +1954,7 @@ bool KaelthasSunstriderAssignFinalPhaseTargetAction::NonTanksAssignTargetAndAvoi
         }
     }
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     bool const isKaelthasAttackable =
         kaelthas && !kaelthas->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
 
@@ -2190,7 +2200,7 @@ bool KaelthasSunstriderSpreadOutInMidairAction::HoverAndSpread()
     constexpr float heightPull = 0.35f;
     pushZ += (desiredHeight - (botZ - floorZ)) * heightPull;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return false;
 

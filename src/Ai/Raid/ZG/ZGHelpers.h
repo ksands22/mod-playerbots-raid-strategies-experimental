@@ -116,6 +116,8 @@ Unit* GetInterruptTarget(PlayerbotAI* botAI);
 bool IsJeklikPriestPhase(Unit const* jeklik);
 bool IsVenoxisSnakeForm(Unit const* venoxis);
 bool IsThekalCouncilPhase(Unit const* thekal);
+// The health a Thekal council member is held at until all three can die together, or -1 for others.
+float GetCouncilHoldPct(uint32 entry);
 Unit* GetNearestNpc(PlayerbotAI* botAI, uint32 entry, float maxDistance);
 // Cures that would strip Poisonous Blood before Blood Siphon
 bool IsPoisonCureSpell(std::string const& spell);

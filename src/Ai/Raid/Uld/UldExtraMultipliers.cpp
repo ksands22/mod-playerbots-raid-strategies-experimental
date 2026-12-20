@@ -14,6 +14,7 @@
 #include "Playerbots.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include "UldExtraActions.h"
 #include "UldExtraHelpers.h"
 
@@ -36,19 +37,19 @@ float UlduarExtraMultiplier::GetValue(Action* action)
     // Hodir: during Frozen Blows the main tank leaves him to the frost-resistance off-tank.
     if (IsTauntAction(bot, action) && PlayerbotAI::IsMainTank(bot) && GetGroupAssistTank(bot, 0))
     {
-        Unit* hodir = AI_VALUE2(Unit*, "find target", "hodir");
+        Unit* hodir = FindThreatTarget(bot, "hodir");
         if (hodir && HasDifficultyAura(hodir, SPELL_FROZEN_BLOWS, hodir))
             return 0.0f;
     }
 
     // Thorim: likewise while Unbalancing Strike is up.
     if (IsTauntAction(bot, action) && bot->HasAura(SPELL_UNBALANCING_STRIKE) &&
-        AI_VALUE2(Unit*, "find target", "thorim"))
+        FindThreatTarget(bot, "thorim"))
         return 0.0f;
 
     // Kologarn: likewise for Crunch Armor.
     if (IsTauntAction(bot, action) && GetCrunchArmorStacks(bot) >= CRUNCH_ARMOR_SWAP_STACKS &&
-        AI_VALUE2(Unit*, "find target", "kologarn"))
+        FindThreatTarget(bot, "kologarn"))
         return 0.0f;
 
     if (dynamic_cast<MovementAction*>(action))
@@ -56,7 +57,7 @@ float UlduarExtraMultiplier::GetValue(Action* action)
         // Big Bang: bots walking into a Black Hole do nothing else on the way.
         if (!PlayerbotAI::IsMainTank(bot) && !dynamic_cast<UldAlgalonEnterBlackHoleAction*>(action))
         {
-            Unit* algalon = AI_VALUE2(Unit*, "find target", "algalon the observer");
+            Unit* algalon = FindThreatTarget(bot, "algalon the observer");
             int32 remaining = 0;
             if (IsCastingDifficultySpell(algalon, SPELL_BIG_BANG, &remaining) && remaining <= BIG_BANG_ENTER_LEAD_MS &&
                 GetNearestNpc(botAI, NPC_BLACK_HOLE, ULDUAR_EXTRA_SEARCH_DISTANCE))
@@ -78,9 +79,9 @@ float UlduarExtraMultiplier::GetValue(Action* action)
     // guides use only instant casts until they land.
     if (auto* spellAction = dynamic_cast<CastSpellAction*>(action))
     {
-        Unit* ignis = AI_VALUE2(Unit*, "find target", "ignis the furnace master");
-        Unit* freya = AI_VALUE2(Unit*, "find target", "freya");
-        Unit* stonebark = AI_VALUE2(Unit*, "find target", "elder stonebark");
+        Unit* ignis = FindThreatTarget(bot, "ignis the furnace master");
+        Unit* freya = FindThreatTarget(bot, "freya");
+        Unit* stonebark = FindThreatTarget(bot, "elder stonebark");
         if (IsCastingDifficultySpell(ignis, SPELL_FLAME_JETS) ||
             IsCastingDifficultySpell(freya, SPELL_GROUND_TREMOR_FREYA) ||
             IsCastingDifficultySpell(stonebark, SPELL_GROUND_TREMOR_STONEBARK))

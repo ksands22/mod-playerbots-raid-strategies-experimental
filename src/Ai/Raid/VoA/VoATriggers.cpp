@@ -12,6 +12,7 @@
 #include "Playerbots.h"
 #include "Spell.h"
 #include "SpellInfo.h"
+#include "ThreatHelpers.h"
 
 bool EmalonMarkBossTrigger::IsActive()
 {
@@ -22,7 +23,7 @@ bool EmalonMarkBossTrigger::IsActive()
     }
 
     // Check boss and it is alive
-    Unit* boss = AI_VALUE2(Unit*, "find target", "emalon the storm watcher");
+    Unit* boss = FindThreatTarget(bot, "emalon the storm watcher");
     if (!boss || !boss->IsAlive())
     {
         return false;
@@ -67,7 +68,7 @@ bool EmalonMarkBossTrigger::IsActive()
 bool EmalonLightingNovaTrigger::IsActive()
 {
     // Check boss and it is alive
-    Unit* boss = AI_VALUE2(Unit*, "find target", "emalon the storm watcher");
+    Unit* boss = FindThreatTarget(bot, "emalon the storm watcher");
     if (!boss || !boss->IsAlive())
     {
         return false;
@@ -95,7 +96,7 @@ bool EmalonOverchargeTrigger::IsActive()
     }
 
     // Check boss and it is alive
-    Unit* boss = AI_VALUE2(Unit*, "find target", "emalon the storm watcher");
+    Unit* boss = FindThreatTarget(bot, "emalon the storm watcher");
     if (!boss || !boss->IsAlive())
     {
         return false;
@@ -140,7 +141,7 @@ bool EmalonOverchargeTrigger::IsActive()
 bool EmalonFallFromFloorTrigger::IsActive()
 {
     // Check boss and it is alive
-    Unit* boss = AI_VALUE2(Unit*, "find target", "emalon the storm watcher");
+    Unit* boss = FindThreatTarget(bot, "emalon the storm watcher");
     if (!boss || !boss->IsAlive())
     {
         return false;
@@ -159,7 +160,7 @@ bool ArchavonNotTankedTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "archavon the stone watcher");
+    Unit* boss = FindThreatTarget(bot, "archavon the stone watcher");
     Unit* victim = boss ? boss->GetVictim() : nullptr;
     if (!victim)
         return false;
@@ -175,7 +176,7 @@ bool ArchavonNotTankedTrigger::IsActive()
 
 bool ArchavonRockShardsTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "archavon the stone watcher");
+    Unit* boss = FindThreatTarget(bot, "archavon the stone watcher");
     if (!boss)
         return false;
 
@@ -196,7 +197,7 @@ bool ToravonFrostbiteSwapTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "toravon the ice watcher");
+    Unit* boss = FindThreatTarget(bot, "toravon the ice watcher");
     Unit* victim = boss ? boss->GetVictim() : nullptr;
     if (!victim || victim == bot ||
         EncounterHelpers::GetAuraStackAmount(victim, SPELL_TORAVON_FROSTBITE) < TORAVON_FROSTBITE_SWAP_STACKS)
@@ -212,7 +213,7 @@ bool ToravonFrostbiteSwapTrigger::IsActive()
 bool ToravonFrozenOrbTrigger::IsActive()
 {
     // Guides send ranged DPS onto the orbs the moment they spawn.
-    if (!PlayerbotAI::IsRangedDps(bot) || !AI_VALUE2(Unit*, "find target", "toravon the ice watcher"))
+    if (!PlayerbotAI::IsRangedDps(bot) || !FindThreatTarget(bot, "toravon the ice watcher"))
         return false;
 
     Unit* victim = bot->GetVictim();

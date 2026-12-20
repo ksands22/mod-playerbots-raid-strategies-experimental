@@ -10,6 +10,7 @@
 #include "Group.h"
 #include "MechShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
@@ -537,7 +538,7 @@ bool SepethreaFocusBossAction::Execute(Event)
 
 bool IronhandAvoidJackhammerAction::Execute(Event /*event*/)
 {
-    Unit* ironhand = AI_VALUE2(Unit*, "find target", "gatewatcher iron-hand");
+    Unit* ironhand = FindThreatTarget(bot, "gatewatcher iron-hand");
     if (!ironhand)
         return false;
 

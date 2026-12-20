@@ -7,6 +7,7 @@
 #ifndef PLAYERBOTS_AQ40TRIGGERCONTEXT_H
 #define PLAYERBOTS_AQ40TRIGGERCONTEXT_H
 
+#include "Aq40Helpers.h"
 #include "Aq40Triggers.h"
 #include "NamedObjectContext.h"
 
@@ -15,71 +16,457 @@ class RaidAq40TriggerContext : public NamedObjectContext<Trigger>
 public:
     RaidAq40TriggerContext()
     {
-        creators["aq40 no encounter in progress"] = &RaidAq40TriggerContext::no_encounter_in_progress;
-        creators["aq40 class roles should be assigned"] = &RaidAq40TriggerContext::class_roles_should_be_assigned;
-        creators["aq40 mind control"] = &RaidAq40TriggerContext::mind_control;
-        creators["aq40 fear"] = &RaidAq40TriggerContext::fear;
-        creators["aq40 defender explode"] = &RaidAq40TriggerContext::defender_explode;
-        creators["aq40 defender plague"] = &RaidAq40TriggerContext::defender_plague;
-        creators["aq40 thunderclap"] = &RaidAq40TriggerContext::thunderclap;
-        creators["aq40 obsidian mana"] = &RaidAq40TriggerContext::obsidian_mana;
-        creators["aq40 kri poison cloud"] = &RaidAq40TriggerContext::kri_poison_cloud;
-        creators["aq40 sartura whirlwind"] = &RaidAq40TriggerContext::sartura_whirlwind;
-        creators["aq40 sartura stun"] = &RaidAq40TriggerContext::sartura_stun;
-        creators["aq40 huhuran shed threat"] = &RaidAq40TriggerContext::huhuran_shed_threat;
-        creators["aq40 viscidus poison shock"] = &RaidAq40TriggerContext::viscidus_poison_shock;
-        creators["aq40 twin emperors tank station"] = &RaidAq40TriggerContext::twin_emperors_tank_station;
-        creators["aq40 twin emperors healer blizzard"] = &RaidAq40TriggerContext::twin_emperors_healer_blizzard;
-        creators["aq40 fankriss tank swap"] = &RaidAq40TriggerContext::fankriss_tank_swap;
-        creators["aq40 viscidus frost"] = &RaidAq40TriggerContext::viscidus_frost;
-        creators["aq40 viscidus toxic slime"] = &RaidAq40TriggerContext::viscidus_toxic_slime;
-        creators["aq40 veklor needs warlock tank"] = &RaidAq40TriggerContext::veklor_needs_warlock_tank;
-        creators["aq40 twin emperors exploding bug"] = &RaidAq40TriggerContext::twin_emperors_exploding_bug;
-        creators["aq40 ouro sand blast"] = &RaidAq40TriggerContext::ouro_sand_blast;
-        creators["aq40 ouro dirt mound"] = &RaidAq40TriggerContext::ouro_dirt_mound;
-        creators["aq40 cthun dark glare"] = &RaidAq40TriggerContext::cthun_dark_glare;
-        creators["aq40 cthun stomach exit"] = &RaidAq40TriggerContext::cthun_stomach_exit;
+        // General
+        creators["aq40 no encounter in progress"] = &RaidAq40TriggerContext::aq40_no_encounter_in_progress;
+        creators["aq40 should track encounter"] = &RaidAq40TriggerContext::aq40_should_track_encounter;
+        creators["aq40 should assign add tanks"] = &RaidAq40TriggerContext::aq40_should_assign_add_tanks;
+        creators["aq40 stuck midair after knockback"] = &RaidAq40TriggerContext::aq40_stuck_midair_after_knockback;
+        creators["aq40 tank should taunt assigned target"] =
+            &RaidAq40TriggerContext::aq40_tank_should_taunt_assigned_target;
+        creators["aq40 no assigned target"] = &RaidAq40TriggerContext::aq40_no_assigned_target;
+        creators["aq40 ranged should hold boss range"] = &RaidAq40TriggerContext::aq40_ranged_should_hold_boss_range;
+
+        // Trash
+        creators["aq40 mind control"] = &RaidAq40TriggerContext::aq40_mind_control;
+        creators["aq40 fear"] = &RaidAq40TriggerContext::aq40_fear;
+        creators["aq40 defender explode"] = &RaidAq40TriggerContext::aq40_defender_explode;
+        creators["aq40 defender plague"] = &RaidAq40TriggerContext::aq40_defender_plague;
+        creators["aq40 thunderclap"] = &RaidAq40TriggerContext::aq40_thunderclap;
+        creators["aq40 obsidian mana"] = &RaidAq40TriggerContext::aq40_obsidian_mana;
+
+        // The Prophet Skeram
+        creators["the prophet skeram should assign platforms"] =
+            &RaidAq40TriggerContext::the_prophet_skeram_should_assign_platforms;
+        creators["the prophet skeram raid member mind controlled"] =
+            &RaidAq40TriggerContext::the_prophet_skeram_raid_member_mind_controlled;
+        creators["the prophet skeram should move to platform"] =
+            &RaidAq40TriggerContext::the_prophet_skeram_should_move_to_platform;
+        creators["the prophet skeram should assign dps priority"] =
+            &RaidAq40TriggerContext::the_prophet_skeram_should_assign_dps_priority;
+
+        // Bug Trio
+        creators["bug trio poison cloud nearby"] = &RaidAq40TriggerContext::bug_trio_poison_cloud_nearby;
+        creators["bug trio bosses too close"] = &RaidAq40TriggerContext::bug_trio_bosses_too_close;
+        creators["bug trio should assign dps priority"] = &RaidAq40TriggerContext::bug_trio_should_assign_dps_priority;
+
+        // Battleguard Sartura
+        creators["battleguard sartura whirlwind nearby"] =
+            &RaidAq40TriggerContext::battleguard_sartura_whirlwind_nearby;
+        creators["battleguard sartura should assign dps priority"] =
+            &RaidAq40TriggerContext::battleguard_sartura_should_assign_dps_priority;
+        creators["battleguard sartura should mark kill target"] =
+            &RaidAq40TriggerContext::battleguard_sartura_should_mark_kill_target;
+
+        // Fankriss the Unyielding
+        creators["fankriss the unyielding should swap tanks"] =
+            &RaidAq40TriggerContext::fankriss_the_unyielding_should_swap_tanks;
+        creators["fankriss the unyielding should mark kill target"] =
+            &RaidAq40TriggerContext::fankriss_the_unyielding_should_mark_kill_target;
+        creators["fankriss the unyielding boss should be tanked"] =
+            &RaidAq40TriggerContext::fankriss_the_unyielding_boss_should_be_tanked;
+        creators["fankriss the unyielding spawn should be tanked"] =
+            &RaidAq40TriggerContext::fankriss_the_unyielding_spawn_should_be_tanked;
+
+        // Viscidus
+        creators["viscidus toxin cloud nearby"] = &RaidAq40TriggerContext::viscidus_toxin_cloud_nearby;
+        creators["viscidus should be frozen"] = &RaidAq40TriggerContext::viscidus_should_be_frozen;
+        creators["viscidus is frozen"] = &RaidAq40TriggerContext::viscidus_is_frozen;
+        creators["viscidus tank in toxin clouds"] = &RaidAq40TriggerContext::viscidus_tank_in_toxin_clouds;
+        creators["viscidus melee near toxin clouds"] = &RaidAq40TriggerContext::viscidus_melee_near_toxin_clouds;
+        creators["viscidus ranged should hold ring"] = &RaidAq40TriggerContext::viscidus_ranged_should_hold_ring;
+        creators["viscidus should assign dps priority"] = &RaidAq40TriggerContext::viscidus_should_assign_dps_priority;
+        creators["viscidus melee needs frost oil"] = &RaidAq40TriggerContext::viscidus_melee_needs_frost_oil;
+        creators["viscidus shaman needs cleansing totem"] =
+            &RaidAq40TriggerContext::viscidus_shaman_needs_cleansing_totem;
+
+        // Princess Huhuran
+        creators["princess huhuran should assign soakers"] =
+            &RaidAq40TriggerContext::princess_huhuran_should_assign_soakers;
+        creators["princess huhuran should swap tanks"] = &RaidAq40TriggerContext::princess_huhuran_should_swap_tanks;
+        creators["princess huhuran soaker too far"] = &RaidAq40TriggerContext::princess_huhuran_soaker_too_far;
+        creators["princess huhuran ranged should spread"] =
+            &RaidAq40TriggerContext::princess_huhuran_ranged_should_spread;
+        creators["princess huhuran frenzied"] = &RaidAq40TriggerContext::princess_huhuran_frenzied;
+        creators["princess huhuran wyvern sting on tank"] =
+            &RaidAq40TriggerContext::princess_huhuran_wyvern_sting_on_tank;
+        creators["princess huhuran should assign dps priority"] =
+            &RaidAq40TriggerContext::princess_huhuran_should_assign_dps_priority;
+
+        // Twin Emperors
+        creators["twin emperors warlock should take start spot"] =
+            &RaidAq40TriggerContext::twin_emperors_warlock_should_take_start_spot;
+        creators["twin emperors should assign roles"] = &RaidAq40TriggerContext::twin_emperors_should_assign_roles;
+        creators["twin emperors exploding bug nearby"] = &RaidAq40TriggerContext::twin_emperors_exploding_bug_nearby;
+        creators["twin emperors in blizzard"] = &RaidAq40TriggerContext::twin_emperors_in_blizzard;
+        creators["emperor vek'lor arcane burst range"] = &RaidAq40TriggerContext::emperor_vek_lor_arcane_burst_range;
+        creators["emperor vek'nilash choosing target after teleport"] =
+            &RaidAq40TriggerContext::emperor_vek_nilash_choosing_target_after_teleport;
+        creators["twin emperors emperor cannot reach target"] =
+            &RaidAq40TriggerContext::twin_emperors_emperor_cannot_reach_target;
+        creators["twin emperors non-tank has emperor aggro"] =
+            &RaidAq40TriggerContext::twin_emperors_non_tank_has_emperor_aggro;
+        creators["emperor vek'nilash hitting tank"] = &RaidAq40TriggerContext::emperor_vek_nilash_hitting_tank;
+        creators["emperor vek'lor warlock tank low health"] =
+            &RaidAq40TriggerContext::emperor_vek_lor_warlock_tank_low_health;
+        creators["emperor vek'lor held by wrong player"] =
+            &RaidAq40TriggerContext::emperor_vek_lor_held_by_wrong_player;
+        creators["twin emperors tanks should hold platforms"] =
+            &RaidAq40TriggerContext::twin_emperors_tanks_should_hold_platforms;
+        creators["emperor vek'lor warlock tank out of range"] =
+            &RaidAq40TriggerContext::emperor_vek_lor_warlock_tank_out_of_range;
+        creators["twin emperors teleport imminent"] = &RaidAq40TriggerContext::twin_emperors_teleport_imminent;
+        creators["twin emperors dps should position"] = &RaidAq40TriggerContext::twin_emperors_dps_should_position;
+        creators["twin emperors healers should position"] =
+            &RaidAq40TriggerContext::twin_emperors_healers_should_position;
+        creators["twin emperors healer should focus emperor targets"] =
+            &RaidAq40TriggerContext::twin_emperors_healer_should_focus_emperor_targets;
+        creators["twin emperors warlock pet active"] = &RaidAq40TriggerContext::twin_emperors_warlock_pet_active;
+        creators["twin emperors warlock waiting"] = &RaidAq40TriggerContext::twin_emperors_warlock_waiting;
+        creators["emperor vek'lor should be tanked by warlock"] =
+            &RaidAq40TriggerContext::emperor_vek_lor_should_be_tanked_by_warlock;
+        creators["emperor vek'lor tank in shout range"] = &RaidAq40TriggerContext::emperor_vek_lor_tank_in_shout_range;
+        creators["twin emperors should assign dps priority"] =
+            &RaidAq40TriggerContext::twin_emperors_should_assign_dps_priority;
+
+        // Ouro
+        creators["ouro frontal cone"] = &RaidAq40TriggerContext::ouro_frontal_cone;
+        creators["ouro dirt mound nearby"] = &RaidAq40TriggerContext::ouro_dirt_mound_nearby;
+        creators["ouro should accept new main tank"] = &RaidAq40TriggerContext::ouro_should_accept_new_main_tank;
+        creators["ouro should assign dps priority"] = &RaidAq40TriggerContext::ouro_should_assign_dps_priority;
+
+        // C'Thun
+        creators["c'thun puller should walk in"] = &RaidAq40TriggerContext::c_thun_puller_should_walk_in;
+        creators["c'thun raid should trail puller"] = &RaidAq40TriggerContext::c_thun_raid_should_trail_puller;
+        creators["eye of c'thun should track dark glare"] =
+            &RaidAq40TriggerContext::eye_of_c_thun_should_track_dark_glare;
+        creators["c'thun should assign spots"] = &RaidAq40TriggerContext::c_thun_should_assign_spots;
+        creators["c'thun should assign tentacle killers"] =
+            &RaidAq40TriggerContext::c_thun_should_assign_tentacle_killers;
+        creators["c'thun should assign giant claw tanks"] =
+            &RaidAq40TriggerContext::c_thun_should_assign_giant_claw_tanks;
+        creators["c'thun on spit-out circle"] = &RaidAq40TriggerContext::c_thun_on_spit_out_circle;
+        creators["c'thun should leave stomach"] = &RaidAq40TriggerContext::c_thun_should_leave_stomach;
+        creators["eye of c'thun dark glare incoming"] = &RaidAq40TriggerContext::eye_of_c_thun_dark_glare_incoming;
+        creators["eye of c'thun puller holding"] = &RaidAq40TriggerContext::eye_of_c_thun_puller_holding;
+        creators["eye of c'thun out of assigned spot"] = &RaidAq40TriggerContext::eye_of_c_thun_out_of_assigned_spot;
+        creators["c'thun out of stack"] = &RaidAq40TriggerContext::c_thun_out_of_stack;
+        creators["c'thun melee should close in for burn"] =
+            &RaidAq40TriggerContext::c_thun_melee_should_close_in_for_burn;
+        creators["c'thun melee out of burn range"] = &RaidAq40TriggerContext::c_thun_melee_out_of_burn_range;
+        creators["c'thun healers should damage c'thun"] = &RaidAq40TriggerContext::c_thun_healers_should_damage_c_thun;
+        creators["c'thun healers should damage flesh tentacles"] =
+            &RaidAq40TriggerContext::c_thun_healers_should_damage_flesh_tentacles;
+        creators["c'thun should assign dps priority"] = &RaidAq40TriggerContext::c_thun_should_assign_dps_priority;
     }
 
 private:
-    static Trigger* no_encounter_in_progress(PlayerbotAI* botAI) { return new Aq40NoEncounterInProgressTrigger(botAI); }
-    static Trigger* class_roles_should_be_assigned(PlayerbotAI* botAI)
+    static Trigger* aq40_no_encounter_in_progress(PlayerbotAI* botAI)
     {
-        return new Aq40ClassRolesShouldBeAssignedTrigger(botAI);
+        return new Aq40NoEncounterInProgressTrigger(botAI);
     }
-    static Trigger* mind_control(PlayerbotAI* botAI) { return new Aq40MindControlTrigger(botAI); }
-    static Trigger* fear(PlayerbotAI* botAI) { return new Aq40FearTrigger(botAI); }
-    static Trigger* defender_explode(PlayerbotAI* botAI) { return new Aq40DefenderExplodeTrigger(botAI); }
-    static Trigger* defender_plague(PlayerbotAI* botAI) { return new Aq40DefenderPlagueTrigger(botAI); }
-    static Trigger* thunderclap(PlayerbotAI* botAI) { return new Aq40ThunderclapTrigger(botAI); }
-    static Trigger* obsidian_mana(PlayerbotAI* botAI) { return new Aq40ObsidianManaTrigger(botAI); }
-    static Trigger* kri_poison_cloud(PlayerbotAI* botAI) { return new Aq40KriPoisonCloudTrigger(botAI); }
-    static Trigger* sartura_whirlwind(PlayerbotAI* botAI) { return new Aq40SarturaWhirlwindTrigger(botAI); }
-    static Trigger* fankriss_tank_swap(PlayerbotAI* botAI) { return new Aq40FankrissTankSwapTrigger(botAI); }
-    static Trigger* viscidus_frost(PlayerbotAI* botAI) { return new Aq40ViscidusFrostTrigger(botAI); }
-    static Trigger* viscidus_toxic_slime(PlayerbotAI* botAI) { return new Aq40ViscidusToxicSlimeTrigger(botAI); }
-    static Trigger* veklor_needs_warlock_tank(PlayerbotAI* botAI)
+    static Trigger* aq40_should_track_encounter(PlayerbotAI* botAI)
     {
-        return new Aq40VeklorNeedsWarlockTankTrigger(botAI);
+        return new Aq40TrackerTrigger(botAI, "aq40 should track encounter", Aq40Helpers::Aq40Encounter::None);
     }
-    static Trigger* twin_emperors_exploding_bug(PlayerbotAI* botAI)
+    static Trigger* aq40_should_assign_add_tanks(PlayerbotAI* botAI)
     {
-        return new Aq40TwinEmperorsExplodingBugTrigger(botAI);
+        return new Aq40TrackerTrigger(botAI, "aq40 should assign add tanks", Aq40Helpers::Aq40Encounter::None);
     }
-    static Trigger* ouro_sand_blast(PlayerbotAI* botAI) { return new Aq40OuroSandBlastTrigger(botAI); }
-    static Trigger* ouro_dirt_mound(PlayerbotAI* botAI) { return new Aq40OuroDirtMoundTrigger(botAI); }
-    static Trigger* cthun_dark_glare(PlayerbotAI* botAI) { return new Aq40CthunDarkGlareTrigger(botAI); }
-    static Trigger* cthun_stomach_exit(PlayerbotAI* botAI) { return new Aq40CthunStomachExitTrigger(botAI); }
-    static Trigger* sartura_stun(PlayerbotAI* botAI) { return new Aq40SarturaStunTrigger(botAI); }
-    static Trigger* huhuran_shed_threat(PlayerbotAI* botAI) { return new Aq40HuhuranShedThreatTrigger(botAI); }
-    static Trigger* viscidus_poison_shock(PlayerbotAI* botAI) { return new Aq40ViscidusPoisonShockTrigger(botAI); }
-    static Trigger* twin_emperors_tank_station(PlayerbotAI* botAI)
+    static Trigger* aq40_stuck_midair_after_knockback(PlayerbotAI* botAI) { return new Aq40StuckMidairTrigger(botAI); }
+    static Trigger* aq40_tank_should_taunt_assigned_target(PlayerbotAI* botAI)
     {
-        return new Aq40TwinEmperorsTankStationTrigger(botAI);
+        return new Aq40TankShouldTauntTrigger(botAI);
     }
-    static Trigger* twin_emperors_healer_blizzard(PlayerbotAI* botAI)
+    static Trigger* aq40_no_assigned_target(PlayerbotAI* botAI) { return new Aq40NoAssignedTargetTrigger(botAI); }
+    static Trigger* aq40_ranged_should_hold_boss_range(PlayerbotAI* botAI)
     {
-        return new Aq40TwinEmperorsHealerBlizzardTrigger(botAI);
+        return new Aq40RangedShouldHoldBossRangeTrigger(botAI);
+    }
+    static Trigger* aq40_mind_control(PlayerbotAI* botAI) { return new Aq40MindControlTrigger(botAI); }
+    static Trigger* aq40_fear(PlayerbotAI* botAI) { return new Aq40FearTrigger(botAI); }
+    static Trigger* aq40_defender_explode(PlayerbotAI* botAI) { return new Aq40DefenderExplodeTrigger(botAI); }
+    static Trigger* aq40_defender_plague(PlayerbotAI* botAI) { return new Aq40DefenderPlagueTrigger(botAI); }
+    static Trigger* aq40_thunderclap(PlayerbotAI* botAI) { return new Aq40ThunderclapTrigger(botAI); }
+    static Trigger* aq40_obsidian_mana(PlayerbotAI* botAI) { return new Aq40ObsidianManaTrigger(botAI); }
+    static Trigger* the_prophet_skeram_should_assign_platforms(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "the prophet skeram should assign platforms",
+                                      Aq40Helpers::Aq40Encounter::Skeram);
+    }
+    static Trigger* the_prophet_skeram_raid_member_mind_controlled(PlayerbotAI* botAI)
+    {
+        return new TheProphetSkeramRaidMemberMindControlledTrigger(botAI);
+    }
+    static Trigger* the_prophet_skeram_should_move_to_platform(PlayerbotAI* botAI)
+    {
+        return new TheProphetSkeramShouldMoveToPlatformTrigger(botAI);
+    }
+    static Trigger* the_prophet_skeram_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AssignedTargetTrigger(botAI, "the prophet skeram should assign dps priority",
+                                             Aq40Helpers::Aq40Encounter::Skeram);
+    }
+    static Trigger* bug_trio_poison_cloud_nearby(PlayerbotAI* botAI)
+    {
+        return new BugTrioPoisonCloudNearbyTrigger(botAI);
+    }
+    static Trigger* bug_trio_bosses_too_close(PlayerbotAI* botAI) { return new BugTrioBossesTooCloseTrigger(botAI); }
+    static Trigger* bug_trio_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AssignedTargetTrigger(botAI, "bug trio should assign dps priority",
+                                             Aq40Helpers::Aq40Encounter::Trio);
+    }
+    static Trigger* battleguard_sartura_whirlwind_nearby(PlayerbotAI* botAI)
+    {
+        return new BattleguardSarturaWhirlwindNearbyTrigger(botAI);
+    }
+    static Trigger* battleguard_sartura_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AssignedTargetTrigger(botAI, "battleguard sartura should assign dps priority",
+                                             Aq40Helpers::Aq40Encounter::Sartura);
+    }
+    static Trigger* battleguard_sartura_should_mark_kill_target(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "battleguard sartura should mark kill target",
+                                      Aq40Helpers::Aq40Encounter::Sartura);
+    }
+    static Trigger* fankriss_the_unyielding_should_swap_tanks(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "fankriss the unyielding should swap tanks",
+                                      Aq40Helpers::Aq40Encounter::Fankriss);
+    }
+    static Trigger* fankriss_the_unyielding_should_mark_kill_target(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "fankriss the unyielding should mark kill target",
+                                      Aq40Helpers::Aq40Encounter::Fankriss);
+    }
+    static Trigger* fankriss_the_unyielding_boss_should_be_tanked(PlayerbotAI* botAI)
+    {
+        return new FankrissTheUnyieldingBossShouldBeTankedTrigger(botAI);
+    }
+    static Trigger* fankriss_the_unyielding_spawn_should_be_tanked(PlayerbotAI* botAI)
+    {
+        return new FankrissTheUnyieldingSpawnShouldBeTankedTrigger(botAI);
+    }
+    static Trigger* viscidus_toxin_cloud_nearby(PlayerbotAI* botAI)
+    {
+        return new ViscidusToxinCloudNearbyTrigger(botAI);
+    }
+    static Trigger* viscidus_should_be_frozen(PlayerbotAI* botAI) { return new ViscidusShouldBeFrozenTrigger(botAI); }
+    static Trigger* viscidus_is_frozen(PlayerbotAI* botAI) { return new ViscidusIsFrozenTrigger(botAI); }
+    static Trigger* viscidus_tank_in_toxin_clouds(PlayerbotAI* botAI)
+    {
+        return new ViscidusTankInToxinCloudsTrigger(botAI);
+    }
+    static Trigger* viscidus_melee_near_toxin_clouds(PlayerbotAI* botAI)
+    {
+        return new ViscidusMeleeNearToxinCloudsTrigger(botAI);
+    }
+    static Trigger* viscidus_ranged_should_hold_ring(PlayerbotAI* botAI)
+    {
+        return new ViscidusRangedShouldHoldRingTrigger(botAI);
+    }
+    static Trigger* viscidus_shaman_needs_cleansing_totem(PlayerbotAI* botAI)
+    {
+        return new ViscidusShamanNeedsCleansingTotemTrigger(botAI);
+    }
+    static Trigger* viscidus_melee_needs_frost_oil(PlayerbotAI* botAI)
+    {
+        return new ViscidusMeleeNeedsFrostOilTrigger(botAI);
+    }
+    static Trigger* viscidus_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AssignedTargetTrigger(botAI, "viscidus should assign dps priority",
+                                             Aq40Helpers::Aq40Encounter::Viscidus);
+    }
+    static Trigger* princess_huhuran_should_assign_soakers(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "princess huhuran should assign soakers",
+                                      Aq40Helpers::Aq40Encounter::Huhuran);
+    }
+    static Trigger* princess_huhuran_should_swap_tanks(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "princess huhuran should swap tanks", Aq40Helpers::Aq40Encounter::Huhuran);
+    }
+    static Trigger* princess_huhuran_soaker_too_far(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranSoakerTooFarTrigger(botAI);
+    }
+    static Trigger* princess_huhuran_ranged_should_spread(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranRangedShouldSpreadTrigger(botAI);
+    }
+    static Trigger* princess_huhuran_frenzied(PlayerbotAI* botAI) { return new PrincessHuhuranFrenziedTrigger(botAI); }
+    static Trigger* princess_huhuran_wyvern_sting_on_tank(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranWyvernStingOnTankTrigger(botAI);
+    }
+    static Trigger* princess_huhuran_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AssignedTargetTrigger(botAI, "princess huhuran should assign dps priority",
+                                             Aq40Helpers::Aq40Encounter::Huhuran);
+    }
+    static Trigger* twin_emperors_warlock_should_take_start_spot(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsWarlockShouldTakeStartSpotTrigger(botAI);
+    }
+    static Trigger* twin_emperors_should_assign_roles(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "twin emperors should assign roles", Aq40Helpers::Aq40Encounter::Twins);
+    }
+    static Trigger* twin_emperors_exploding_bug_nearby(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsExplodingBugNearbyTrigger(botAI);
+    }
+    static Trigger* twin_emperors_in_blizzard(PlayerbotAI* botAI) { return new TwinEmperorsInBlizzardTrigger(botAI); }
+    static Trigger* emperor_vek_lor_arcane_burst_range(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorArcaneBurstRangeTrigger(botAI);
+    }
+    static Trigger* emperor_vek_nilash_choosing_target_after_teleport(PlayerbotAI* botAI)
+    {
+        return new EmperorVeknilashChoosingTargetAfterTeleportTrigger(botAI);
+    }
+    static Trigger* twin_emperors_emperor_cannot_reach_target(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsEmperorCannotReachTargetTrigger(botAI);
+    }
+    static Trigger* twin_emperors_non_tank_has_emperor_aggro(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsNonTankHasEmperorAggroTrigger(botAI);
+    }
+    static Trigger* emperor_vek_nilash_hitting_tank(PlayerbotAI* botAI)
+    {
+        return new EmperorVeknilashHittingTankTrigger(botAI);
+    }
+    static Trigger* emperor_vek_lor_warlock_tank_low_health(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorWarlockTankLowHealthTrigger(botAI);
+    }
+    static Trigger* emperor_vek_lor_held_by_wrong_player(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorHeldByWrongPlayerTrigger(botAI);
+    }
+    static Trigger* twin_emperors_tanks_should_hold_platforms(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsTanksShouldHoldPlatformsTrigger(botAI);
+    }
+    static Trigger* emperor_vek_lor_warlock_tank_out_of_range(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorWarlockTankOutOfRangeTrigger(botAI);
+    }
+    static Trigger* twin_emperors_teleport_imminent(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsTeleportImminentTrigger(botAI);
+    }
+    static Trigger* twin_emperors_dps_should_position(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsDpsShouldPositionTrigger(botAI);
+    }
+    static Trigger* twin_emperors_healers_should_position(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsHealersShouldPositionTrigger(botAI);
+    }
+    static Trigger* twin_emperors_healer_should_focus_emperor_targets(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsHealerShouldFocusEmperorTargetsTrigger(botAI);
+    }
+    static Trigger* twin_emperors_warlock_pet_active(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsWarlockPetActiveTrigger(botAI);
+    }
+    static Trigger* twin_emperors_warlock_waiting(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsWarlockWaitingTrigger(botAI);
+    }
+    static Trigger* emperor_vek_lor_should_be_tanked_by_warlock(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorShouldBeTankedByWarlockTrigger(botAI);
+    }
+    static Trigger* emperor_vek_lor_tank_in_shout_range(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorTankInShoutRangeTrigger(botAI);
+    }
+    static Trigger* twin_emperors_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AssignedTargetTrigger(botAI, "twin emperors should assign dps priority",
+                                             Aq40Helpers::Aq40Encounter::Twins);
+    }
+    static Trigger* ouro_frontal_cone(PlayerbotAI* botAI) { return new OuroFrontalConeTrigger(botAI); }
+    static Trigger* ouro_dirt_mound_nearby(PlayerbotAI* botAI) { return new OuroDirtMoundNearbyTrigger(botAI); }
+    static Trigger* ouro_should_accept_new_main_tank(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "ouro should accept new main tank", Aq40Helpers::Aq40Encounter::Ouro);
+    }
+    static Trigger* ouro_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AssignedTargetTrigger(botAI, "ouro should assign dps priority",
+                                             Aq40Helpers::Aq40Encounter::Ouro);
+    }
+    static Trigger* c_thun_puller_should_walk_in(PlayerbotAI* botAI)
+    {
+        return new CthunPullerShouldWalkInTrigger(botAI);
+    }
+    static Trigger* c_thun_raid_should_trail_puller(PlayerbotAI* botAI)
+    {
+        return new CthunRaidShouldTrailPullerTrigger(botAI);
+    }
+    static Trigger* eye_of_c_thun_should_track_dark_glare(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "eye of c'thun should track dark glare",
+                                      Aq40Helpers::Aq40Encounter::Cthun);
+    }
+    static Trigger* c_thun_should_assign_spots(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "c'thun should assign spots", Aq40Helpers::Aq40Encounter::Cthun);
+    }
+    static Trigger* c_thun_should_assign_tentacle_killers(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "c'thun should assign tentacle killers",
+                                      Aq40Helpers::Aq40Encounter::Cthun);
+    }
+    static Trigger* c_thun_should_assign_giant_claw_tanks(PlayerbotAI* botAI)
+    {
+        return new Aq40TrackerTrigger(botAI, "c'thun should assign giant claw tanks",
+                                      Aq40Helpers::Aq40Encounter::Cthun);
+    }
+    static Trigger* c_thun_on_spit_out_circle(PlayerbotAI* botAI) { return new CthunOnSpitOutCircleTrigger(botAI); }
+    static Trigger* c_thun_should_leave_stomach(PlayerbotAI* botAI)
+    {
+        return new CthunShouldLeaveStomachTrigger(botAI);
+    }
+    static Trigger* eye_of_c_thun_dark_glare_incoming(PlayerbotAI* botAI)
+    {
+        return new EyeOfCthunDarkGlareIncomingTrigger(botAI);
+    }
+    static Trigger* eye_of_c_thun_puller_holding(PlayerbotAI* botAI)
+    {
+        return new EyeOfCthunPullerHoldingTrigger(botAI);
+    }
+    static Trigger* eye_of_c_thun_out_of_assigned_spot(PlayerbotAI* botAI)
+    {
+        return new EyeOfCthunOutOfAssignedSpotTrigger(botAI);
+    }
+    static Trigger* c_thun_out_of_stack(PlayerbotAI* botAI) { return new CthunOutOfStackTrigger(botAI); }
+    static Trigger* c_thun_melee_should_close_in_for_burn(PlayerbotAI* botAI)
+    {
+        return new CthunMeleeShouldCloseInForBurnTrigger(botAI);
+    }
+    static Trigger* c_thun_melee_out_of_burn_range(PlayerbotAI* botAI)
+    {
+        return new CthunMeleeOutOfBurnRangeTrigger(botAI);
+    }
+    static Trigger* c_thun_healers_should_damage_c_thun(PlayerbotAI* botAI)
+    {
+        return new CthunHealersShouldDamageCthunTrigger(botAI);
+    }
+    static Trigger* c_thun_healers_should_damage_flesh_tentacles(PlayerbotAI* botAI)
+    {
+        return new CthunHealersShouldDamageFleshTentaclesTrigger(botAI);
+    }
+    static Trigger* c_thun_should_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new CthunShouldAssignDpsPriorityTrigger(botAI);
     }
 };
 

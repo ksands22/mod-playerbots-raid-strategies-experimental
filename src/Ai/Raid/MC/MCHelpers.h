@@ -12,6 +12,7 @@
 
 class Player;
 class PlayerbotAI;
+class SpellInfo;
 class Unit;
 
 namespace MoltenCoreHelpers
@@ -61,7 +62,7 @@ enum MoltenCoreSpells
 
     // Majordomo Executus
     SPELL_MAGIC_REFLECTION = 20619,
-    SPELL_DAMAGE_REFLECTION = 21075,
+    SPELL_DAMAGE_SHIELD = 21075,
 };
 
 constexpr uint32 MAGMA_SPLASH_BACK_OFF_STACKS = 20;
@@ -88,9 +89,15 @@ constexpr uint32 RAGNAROS_WRATH_HOLD_MS = RAGNAROS_WRATH_LEAD_MS + 1000;
 // The add the raid should kill next in an add encounter, or null when the skull is already right.
 Unit* GetKillOrderMarkTarget(PlayerbotAI* botAI);
 Unit* GetDarkMendingCaster(PlayerbotAI* botAI);
-// True when Majordomo's shield on the target punishes the way this bot attacks.
-bool IsReflectingAttacksFrom(Unit* target, Player* bot);
-Unit* GetReflectedAttackTarget(Player* bot);
+// Majordomo's shields, by the core's own tests: Magic Reflection turns back what Spell::m_canReflect allows (and the
+// spells a channel such as Arcane Missiles triggers), Damage Shield burns melee hits that are not holy.
+bool IsReflectableSpell(SpellInfo const* spellInfo);
+bool IsDamageShieldHit(SpellInfo const* spellInfo);
+// True when the shield on the target punishes this spell.
+bool IsSpellPunishedByShield(SpellInfo const* spellInfo, Unit const* target);
+// The current-spell slot of a cast going into a shield that punishes it, or -1.
+int32 GetShieldedCastSlot(Player* bot);
+bool IsSwingingIntoDamageShield(Player* bot);
 // Ragnaros is unattackable during the intro and while submerged.
 bool IsRagnarosEmerged(Unit* ragnaros);
 bool IsMagmaAt(Player* bot, float x, float y, float z);

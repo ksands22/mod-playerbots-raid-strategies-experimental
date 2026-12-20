@@ -7,19 +7,59 @@
 #include "MaraMultipliers.h"
 #include "MaraActions.h"
 #include "MaraShared.h"
+#include "MovementActions.h"
 #include "Playerbots.h"
+#include "ReachTargetActions.h"
+#include "ThreatHelpers.h"
 
-using namespace MaraShared;
+using namespace Maraudon;
+
+float MaraudonHazardApproachMultiplier::GetValue(Action* action)
+{
+    if (!dynamic_cast<ReachMeleeAction*>(action) && !dynamic_cast<CastReachTargetSpellAction*>(action) &&
+        !dynamic_cast<SetBehindTargetAction*>(action))
+        return 1.0f;
+
+    if (!PlayerbotAI::IsMelee(bot))
+        return 1.0f;
+
+    Unit* target = AI_VALUE(Unit*, "current target");
+    if (!target)
+        return 1.0f;
+
+    bool const tank = PlayerbotAI::IsTank(bot);
+    // Not to a sludge while ranged can kill it. Melee damage dealers don't go to a target in its pulse
+    // either; the tank still does, so he keeps hold of the pull.
+    if (AI_VALUE(bool, "maraudon ranged dps near"))
+    {
+        auto const& attackers = AI_VALUE_REF(GuidVector, "attackers");
+        float const reach = PoisonShockRadius() + POISON_SHOCK_MARGIN;
+        if (tank ? HasPoisonShock(target) : IsSpotNearPoisonShock(bot, attackers, target->GetPosition(), reach))
+            return 0.0f;
+    }
+
+    // Only damage dealers that step out of clouds wait for a mob to leave one; the tank keeps
+    // holding it.
+    if (tank)
+        return 1.0f;
+
+    bool const avoidsClouds = botAI->HasStrategy("avoid aoe", BOT_STATE_COMBAT) &&
+                              !sPlayerbotAIConfig.AoeAvoidSpellWhitelist.count(SPELL_NOXIOUS_CLOUD) &&
+                              NoxiousCloudRadius() <= sPlayerbotAIConfig.MaxAoeAvoidRadius;
+    return avoidsClouds && IsInNoxiousCloud(target, AI_VALUE_REF(std::vector<Position>, "maraudon noxious clouds"))
+               ? 0.0f
+               : 1.0f;
+}
 
 // Princess Theradras
 
-// She is rooted during Dust Field, so keep chasing from walking bots back in until it ends
+// She is rooted during Dust Field. Stop the movement that takes bots back in until it ends.
 float TheradrasDustFieldMultiplier::GetValue(Action* action)
 {
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<TheradrasAvoidDustFieldAction*>(action))
         return 1.0f;
 
-    Unit* theradras = AI_VALUE2(Unit*, "find target", "princess theradras");
+    Unit* theradras = FindThreatTarget(bot, "princess theradras");
     if (!theradras || !theradras->HasAura(SPELL_DUST_FIELD))
         return 1.0f;
 

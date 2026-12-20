@@ -8,6 +8,7 @@
 #include "BotShared.h"
 #include "DungeonHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BotShared;
 using namespace DungeonHelpers;
@@ -23,7 +24,7 @@ bool FreywinnMarkFrayerAction::Execute(Event /*event*/)
 
 bool ThorngrinAvoidHellfireAction::Execute(Event /*event*/)
 {
-    Unit* thorngrin = AI_VALUE2(Unit*, "find target", "thorngrin the tender");
+    Unit* thorngrin = FindThreatTarget(bot, "thorngrin the tender");
     if (!thorngrin)
         return false;
 

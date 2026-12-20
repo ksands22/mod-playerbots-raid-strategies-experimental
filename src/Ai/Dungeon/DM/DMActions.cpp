@@ -8,6 +8,7 @@
 #include "DMShared.h"
 #include "DungeonHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace DMShared;
 using namespace DungeonHelpers;
@@ -23,7 +24,7 @@ bool ImmoltharMarkEyeAction::Execute(Event /*event*/)
 
 bool TortheldrinAvoidWhirlwindAction::Execute(Event /*event*/)
 {
-    Unit* tortheldrin = AI_VALUE2(Unit*, "find target", "prince tortheldrin");
+    Unit* tortheldrin = FindThreatTarget(bot, "prince tortheldrin");
     if (!tortheldrin)
         return false;
 

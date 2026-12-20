@@ -9,9 +9,11 @@
 #include "GenericTriggers.h"
 #include "NearestNpcsValue.h"
 #include "ObjectAccessor.h"
+#include "OnyHelpers.h"
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 
 using namespace OnyxiaHelpers;
 
@@ -59,7 +61,7 @@ OnyxiaDeepBreathTrigger::OnyxiaDeepBreathTrigger(PlayerbotAI* botAI) : Trigger(b
 
 bool OnyxiaDeepBreathTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "onyxia");
+    Unit* boss = FindThreatTarget(bot, "onyxia");
     if (!boss || !boss->HasUnitState(UNIT_STATE_CASTING))
         return false;
 
@@ -75,10 +77,10 @@ bool OnyxiaDeepBreathTrigger::IsActive()
         spellId == 18351 ||  // South to North
         spellId == 18576 ||  // East to West
         spellId == 18609 ||  // West to East
-        spellId == 18564 ||  // Southeast to Northwest
-        spellId == 18584 ||  // Northwest to Southeast
+        spellId == 18584 ||  // Southeast to Northwest
+        spellId == 18617 ||  // Northwest to Southeast
         spellId == 18596 ||  // Southwest to Northeast
-        spellId == 18617     // Northeast to Southwest
+        spellId == 18564     // Northeast to Southwest
     )
     {
         return true;
@@ -91,7 +93,7 @@ OnyxiaNearTailTrigger::OnyxiaNearTailTrigger(PlayerbotAI* botAI) : Trigger(botAI
 
 bool OnyxiaNearTailTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "onyxia");
+    Unit* boss = FindThreatTarget(bot, "onyxia");
     if (!boss || PlayerbotAI::IsTank(bot))
         return false;
 
@@ -109,7 +111,7 @@ RaidOnyxiaFireballSplashTrigger::RaidOnyxiaFireballSplashTrigger(PlayerbotAI* bo
 bool RaidOnyxiaFireballSplashTrigger::IsActive()
 {
     // Fireball's 25-player and vanilla-raid versions are swapped in by difficulty.
-    Unit* boss = AI_VALUE2(Unit*, "find target", "onyxia");
+    Unit* boss = FindThreatTarget(bot, "onyxia");
     if (!IsCastingDifficultySpell(boss, SPELL_FIREBALL))
         return false;
 
@@ -132,7 +134,7 @@ RaidOnyxiaWhelpsSpawnTrigger::RaidOnyxiaWhelpsSpawnTrigger(PlayerbotAI* botAI) :
 
 bool RaidOnyxiaWhelpsSpawnTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "onyxia");
+    Unit* boss = FindThreatTarget(bot, "onyxia");
     if (!boss || PlayerbotAI::IsHeal(bot))
         return false;
 
@@ -142,6 +144,22 @@ bool RaidOnyxiaWhelpsSpawnTrigger::IsActive()
 
     // Phase 3: guides keep the dps on Onyxia; the off-tanks pick up the whelps that keep coming.
     return IsOnyxiaPhase3(boss) && PlayerbotAI::IsAssistTank(bot) && GetOnyxianWhelp(botAI);
+}
+
+bool OnyxiaPhaseThreeThreatHoldTrigger::IsActive()
+{
+    Unit* onyxia = OnyxiaHelpers::FindOnyxia(bot);
+    return onyxia && onyxia->GetHealthPct() <= OnyxiaHelpers::ONYXIA_PHASE_THREE_HEALTH_PCT &&
+           OnyxiaHelpers::IsAttackingOnyxia(bot, *onyxia) &&
+           OnyxiaHelpers::MustHoldPhaseThreeThreat(bot, onyxia, OnyxiaHelpers::THREAT_LEAD_KEEP);
+}
+
+bool OnyxiaNoEncounterInProgressTrigger::IsActive()
+{
+    if (EncounterHelpers::IsEncounterInProgress(bot, OnyxiaHelpers::ONYXIAS_LAIR_MAP_ID))
+        return false;
+
+    return EncounterHelpers::IsMechanicTrackerBot(bot, OnyxiaHelpers::ONYXIAS_LAIR_MAP_ID);
 }
 
 OnyxiaAvoidEggsTrigger::OnyxiaAvoidEggsTrigger(PlayerbotAI* botAI) : Trigger(botAI, "ony avoid eggs") {}
@@ -172,7 +190,7 @@ bool OnyxiaPhase3TremorTotemTrigger::IsActive()
     if (bot->getClass() != CLASS_SHAMAN || AI_VALUE2(bool, "has totem", "tremor totem"))
         return false;
 
-    return IsOnyxiaPhase3(AI_VALUE2(Unit*, "find target", "onyxia"));
+    return IsOnyxiaPhase3(FindThreatTarget(bot, "onyxia"));
 }
 
 OnyxiaMainTankNeedsFearWardTrigger::OnyxiaMainTankNeedsFearWardTrigger(PlayerbotAI* botAI)
@@ -182,7 +200,7 @@ OnyxiaMainTankNeedsFearWardTrigger::OnyxiaMainTankNeedsFearWardTrigger(Playerbot
 
 bool OnyxiaMainTankNeedsFearWardTrigger::IsActive()
 {
-    if (bot->getClass() != CLASS_PRIEST || !IsOnyxiaPhase3(AI_VALUE2(Unit*, "find target", "onyxia")))
+    if (bot->getClass() != CLASS_PRIEST || !IsOnyxiaPhase3(FindThreatTarget(bot, "onyxia")))
         return false;
 
     Player* mainTank = EncounterHelpers::GetGroupMainTank(bot);
@@ -197,6 +215,6 @@ bool OnyxiaBellowingRoarTrigger::IsActive()
     if (bot->getClass() != CLASS_WARRIOR)
         return false;
 
-    return IsCastingDifficultySpell(AI_VALUE2(Unit*, "find target", "onyxia"), SPELL_BELLOWING_ROAR) &&
+    return IsCastingDifficultySpell(FindThreatTarget(bot, "onyxia"), SPELL_BELLOWING_ROAR) &&
            botAI->CanCastSpell("berserker rage", bot);
 }

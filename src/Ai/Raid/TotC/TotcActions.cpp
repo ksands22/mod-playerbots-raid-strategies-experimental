@@ -9,6 +9,7 @@
 #include "Group.h"
 #include "Playerbots.h"
 #include "RtiTargetValue.h"
+#include "ThreatHelpers.h"
 #include "TotcHelpers.h"
 #include <array>
 
@@ -40,7 +41,7 @@ bool TotcInterruptAction::Execute(Event /*event*/)
 
 bool TotcTauntGormokAction::Execute(Event event)
 {
-    Unit* gormok = AI_VALUE2(Unit*, "find target", "gormok the impaler");
+    Unit* gormok = FindThreatTarget(bot, "gormok the impaler");
     if (!gormok)
         return false;
 

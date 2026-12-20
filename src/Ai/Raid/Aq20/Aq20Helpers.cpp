@@ -37,7 +37,7 @@ static uint8 GetKillPriority(uint32 entry)
 // The egg to break while Buru is beside it: a raid kill is what makes it hurt him.
 static Unit* GetBuruEggToKill(PlayerbotAI* botAI)
 {
-    // By entry, not "find target": Buru wipes his threat list every time he picks a new player.
+    // By entry, not FindThreatTarget: Buru wipes his threat list every time he picks a new player.
     Unit* buru = GetNearestNpc(botAI, NPC_BURU, AQ20_ADD_SEARCH_DISTANCE);
     if (!IsBuruEggPhase(buru))
         return nullptr;

@@ -9,6 +9,7 @@
 #include "MCMultipliers.h"
 #include "Playerbots.h"
 #include "Strategy.h"
+#include "ThreatHelpers.h"
 
 using namespace MoltenCoreHelpers;
 
@@ -143,7 +144,7 @@ void RaidMcStrategy::AppendTargetExclusions(GuidSet& exclusions, TargetValueExcl
     // encounter ends when the eight adds are dead. Tanks still pick them up
     // through their own target selection.
     AiObjectContext* context = botAI->GetAiObjectContext();
-    bool const golemaggAlive = AI_VALUE2(Unit*, "find target", "golemagg the incinerator") != nullptr;
+    bool const golemaggAlive = FindThreatTarget(botAI->GetBot(), "golemagg the incinerator") != nullptr;
     for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
     {
         Unit* unit = botAI->GetUnit(guid);

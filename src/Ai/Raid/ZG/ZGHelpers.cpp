@@ -44,7 +44,7 @@ static uint8 GetKillPriority(uint32 entry)
 
 // Thekal and his zealots revive unless all three die within 10s, so each is brought down to a
 // hold point first (the wiki's 20% / 15% / 10%), then all three are burned together.
-static float GetCouncilHoldPct(uint32 entry)
+float GetCouncilHoldPct(uint32 entry)
 {
     switch (entry)
     {

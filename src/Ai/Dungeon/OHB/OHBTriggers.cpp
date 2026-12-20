@@ -7,6 +7,7 @@
 #include "OHBTriggers.h"
 #include "OHBShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace OHBShared;
 
@@ -17,7 +18,7 @@ bool DrakeWhirlwindTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* drake = AI_VALUE2(Unit*, "find target", "lieutenant drake");
+    Unit* drake = FindThreatTarget(bot, "lieutenant drake");
     if (!drake || !drake->HasAura(SPELL_DRAKE_WHIRLWIND))
         return false;
 

@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "NaxxHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 uint32 RotateAroundTheCenterPointAction::FindNearestWaypoint()
 {
@@ -33,7 +34,7 @@ bool NaxxKillOrderMarkAction::Execute(Event /*event*/)
 
 bool NaxxTauntBossAction::Execute(Event event)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", bossName);
+    Unit* boss = FindThreatTarget(bot, bossName);
     if (!boss)
         return false;
 

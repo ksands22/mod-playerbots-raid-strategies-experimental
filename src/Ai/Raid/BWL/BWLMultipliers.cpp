@@ -13,6 +13,7 @@
 #include "HunterActions.h"
 #include "Playerbots.h"
 #include "ReachTargetActions.h"
+#include "ThreatHelpers.h"
 
 using namespace BlackwingLairHelpers;
 using namespace EncounterHelpers;
@@ -25,7 +26,7 @@ float RazorgoreTankMultiplier::GetValue(Action* action)
     if (!PlayerbotAI::IsTank(bot))
         return 1.0f;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "razorgore the untamed");
+    Unit* boss = FindThreatTarget(bot, "razorgore the untamed");
     if (!boss)
         return 1.0f;
 
@@ -48,7 +49,7 @@ float VaelastraszTankMultiplier::GetValue(Action* action)
     if (!PlayerbotAI::IsTank(bot))
         return 1.0f;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "vaelastrasz the corrupt");
+    Unit* boss = FindThreatTarget(bot, "vaelastrasz the corrupt");
     if (!boss)
         return 1.0f;
 
@@ -73,7 +74,7 @@ float VaelastraszBurningAdrenalineMultiplier::GetValue(Action* action)
             if (dynamic_cast<BwlVaelastraszMoveAwayAction*>(action))
             {
                 // Allow movement when boss is dead or bot was knocked away
-                Unit* boss = AI_VALUE2(Unit*, "find target", "vaelastrasz the corrupt");
+                Unit* boss = FindThreatTarget(bot, "vaelastrasz the corrupt");
                 if (!boss || !boss->IsAlive() || bot->GetDistance2d(boss) > VAELASTRASZ_BA_BOSS_DISTANCE)
                     return 1.0f;
             }
@@ -96,7 +97,7 @@ float FiremawFlameBuffetMultiplier::GetValue(Action* action)
     if (!PlayerbotAI::IsDps(bot) || PlayerbotAI::IsTank(bot) || !HasFlameBuffetHideStacks(bot))
         return 1.0f;
 
-    if (!AI_VALUE2(Unit*, "find target", "firemaw"))
+    if (!FindThreatTarget(bot, "firemaw"))
         return 1.0f;
 
     // A hidden bot holds its spot until the whole stack expires, instead of walking back into sight.
@@ -116,7 +117,7 @@ float FiremawHealerPositionMultiplier::GetValue(Action* action)
         return 1.0f;
 
     // A hidden healer heals whoever it can reach from cover rather than walking back into Firemaw's sight.
-    Unit* boss = AI_VALUE2(Unit*, "find target", "firemaw");
+    Unit* boss = FindThreatTarget(bot, "firemaw");
     if (boss && !IsSpotInSightOf(boss, bot, bot->GetPosition()))
         return 0.0f;
 
@@ -129,7 +130,7 @@ float EbonrocShadowTankMultiplier::GetValue(Action* action)
     if (!bot->HasAura(static_cast<uint32>(BlackwingLairSpells::SPELL_SHADOW_OF_EBONROC)))
         return 1.0f;
 
-    if (IsTauntAction(bot, action) && AI_VALUE2(Unit*, "find target", "ebonroc"))
+    if (IsTauntAction(bot, action) && FindThreatTarget(bot, "ebonroc"))
         return 0.0f;
 
     return 1.0f;
@@ -142,7 +143,21 @@ float NefarianCorruptedHealingMultiplier::GetValue(Action* action)
         return 1.0f;
 
     CastSpellAction* spellAction = dynamic_cast<CastSpellAction*>(action);
-    if (spellAction && IsCorruptedHealingSpell(spellAction->getSpell()))
+    if (!spellAction)
+        return 1.0f;
+
+    std::string const spell = spellAction->getSpell();
+    if (IsCorruptedHealingSpell(spell))
+        return 0.0f;
+
+    // Empowered Renew and the glyph add a direct heal, which the call also turns into damage.
+    if (spell == "renew" && (bot->HasAura(static_cast<uint32>(BlackwingLairSpells::SPELL_EMPOWERED_RENEW_R1)) ||
+                             bot->HasAura(static_cast<uint32>(BlackwingLairSpells::SPELL_EMPOWERED_RENEW_R2)) ||
+                             bot->HasAura(static_cast<uint32>(BlackwingLairSpells::SPELL_EMPOWERED_RENEW_R3))))
+        return 0.0f;
+
+    if (spell == "power word: shield" &&
+        bot->HasAura(static_cast<uint32>(BlackwingLairSpells::SPELL_GLYPH_OF_POWER_WORD_SHIELD)))
         return 0.0f;
 
     return 1.0f;

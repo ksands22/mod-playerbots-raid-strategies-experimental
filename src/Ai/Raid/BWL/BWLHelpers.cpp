@@ -13,6 +13,7 @@
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include <algorithm>
 #include <array>
 
@@ -115,6 +116,30 @@ namespace BlackwingLairHelpers
         }
     }
 
+    bool IsCorruptedTotemEntry(uint32 entry)
+    {
+        return GetCorruptedTotemPriority(entry) > 0;
+    }
+
+    bool IsBoneConstruct(Unit const* unit)
+    {
+        return unit && unit->GetEntry() == static_cast<uint32>(BlackwingLairNPCs::NPC_BONE_CONSTRUCT);
+    }
+
+    bool HasBoneConstructAttacker(PlayerbotAI* botAI)
+    {
+        for (ObjectGuid const guid : botAI->GetAiObjectContext()->GetValue<GuidVector>("attackers")->RefGet())
+        {
+            if (guid.GetEntry() != static_cast<uint32>(BlackwingLairNPCs::NPC_BONE_CONSTRUCT))
+                continue;
+
+            Unit* unit = botAI->GetUnit(guid);
+            if (unit && unit->IsAlive() && unit->IsInCombat())
+                return true;
+        }
+        return false;
+    }
+
     Unit* GetCorruptedTotemMarkTarget(PlayerbotAI* botAI)
     {
         Player* bot = botAI->GetBot();
@@ -123,7 +148,7 @@ namespace BlackwingLairHelpers
             return nullptr;
 
         AiObjectContext* context = botAI->GetAiObjectContext();
-        Unit* nefarian = context->GetValue<Unit*>("find target", "nefarian")->Get();
+        Unit* nefarian = FindThreatTarget(bot, "nefarian");
         if (!nefarian || !nefarian->IsAlive())
             return nullptr;
 
@@ -159,8 +184,10 @@ namespace BlackwingLairHelpers
         return nullptr;
     }
 
-    static constexpr std::array<char const*, 5> CORRUPTED_HEALING_SPELLS = {
-        "flash heal", "heal", "greater heal", "lesser heal", "prayer of healing"};
+    // Every priest heal with a direct heal effect; Renew and Power Word: Shield are handled in the multiplier.
+    static constexpr std::array<char const*, 12> CORRUPTED_HEALING_SPELLS = {
+        "flash heal", "heal", "greater heal", "lesser heal", "prayer of healing", "binding heal",
+        "penance", "circle of healing", "prayer of mending", "desperate prayer", "divine hymn", "holy nova"};
 
     bool IsCorruptedHealingSpell(std::string const& spell)
     {

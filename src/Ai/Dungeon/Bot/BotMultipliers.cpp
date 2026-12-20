@@ -8,6 +8,7 @@
 #include "BotActions.h"
 #include "BotShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BotShared;
 
@@ -19,7 +20,7 @@ float ThorngrinHellfireMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<ThorngrinAvoidHellfireAction*>(action))
         return 1.0f;
 
-    Unit* thorngrin = AI_VALUE2(Unit*, "find target", "thorngrin the tender");
+    Unit* thorngrin = FindThreatTarget(bot, "thorngrin the tender");
     if (!thorngrin || !thorngrin->HasAura(SPELL_HELLFIRE))
         return 1.0f;
 

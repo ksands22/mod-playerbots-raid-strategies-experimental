@@ -8,6 +8,7 @@
 #include "SharedDefines.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include <algorithm>
 
 uint8 MalygosTrigger::getPhase(Player* bot, Unit* boss)
@@ -34,12 +35,12 @@ uint8 MalygosTrigger::getPhase(Player* bot, Unit* boss)
 
 bool MalygosTrigger::IsActive()
 {
-    return bool(AI_VALUE2(Unit*, "find target", "malygos"));
+    return bool(FindThreatTarget(bot, "malygos"));
 }
 
 bool PowerSparkTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "malygos");
+    Unit* boss = FindThreatTarget(bot, "malygos");
     if (!boss) { return false; }
 
     if (bot->getClass() != CLASS_DEATH_KNIGHT)
@@ -123,7 +124,7 @@ bool MalygosPowerSparkNearBossTrigger::IsActive()
     if (!PlayerbotAI::IsDps(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "malygos");
+    Unit* boss = FindThreatTarget(bot, "malygos");
     if (MalygosTrigger::getPhase(bot, boss) != 1)
         return false;
 
@@ -140,7 +141,7 @@ bool MalygosOutsideArcaneOverloadTrigger::IsActive()
     if (bot->GetVehicleBase())
         return false;
 
-    if (MalygosTrigger::getPhase(bot, AI_VALUE2(Unit*, "find target", "malygos")) != 2)
+    if (MalygosTrigger::getPhase(bot, FindThreatTarget(bot, "malygos")) != 2)
         return false;
 
     Unit* bubble = GetNewestArcaneOverload(botAI);
@@ -150,7 +151,7 @@ bool MalygosOutsideArcaneOverloadTrigger::IsActive()
 bool MalygosStaticFieldTrigger::IsActive()
 {
     // Guides move out of Static Field at once.
-    if (bot->GetVehicleBase() || MalygosTrigger::getPhase(bot, AI_VALUE2(Unit*, "find target", "malygos")) != 2)
+    if (bot->GetVehicleBase() || MalygosTrigger::getPhase(bot, FindThreatTarget(bot, "malygos")) != 2)
         return false;
 
     float safeDistance = 0.0f;

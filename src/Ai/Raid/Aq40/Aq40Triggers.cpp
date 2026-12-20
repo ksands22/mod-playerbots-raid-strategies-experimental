@@ -5,29 +5,84 @@
  */
 
 #include "Aq40Triggers.h"
-
-#include <cmath>
-
 #include "Aq40Helpers.h"
+#include "EncounterHelpers.h"
+#include "MoveSpline.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
+#include "Timer.h"
 
-using namespace TempleOfAhnQirajHelpers;
+using namespace Aq40Helpers;
 using namespace EncounterHelpers;
 
 // Shared
 
-bool Aq40NoEncounterInProgressTrigger::IsActive() { return !IsEncounterInProgress(bot, AQ40_MAP_ID); }
+bool Aq40EncounterTrigger::IsFreeToAct() { return !bot->HasUnitState(UNIT_STATE_CASTING); }
 
-bool Aq40ClassRolesShouldBeAssignedTrigger::IsActive() { return IsMechanicTrackerBot(bot, AQ40_MAP_ID); }
+bool Aq40NoEncounterInProgressTrigger::IsActive()
+{
+    return bot->GetMapId() == AQ40_MAP_ID && !IsEncounterInProgress(bot, AQ40_MAP_ID);
+}
+
+bool Aq40TrackerTrigger::IsActiveInEncounter()
+{
+    return (_encounter == Aq40Encounter::None || IsInEncounter(bot, _encounter)) && IsActingTracker(bot);
+}
+
+bool Aq40StuckMidairTrigger::IsActiveInEncounter()
+{
+    // Server bots have no client to resume gravity after a knockback. C'Thun knocks back often and the stomach exit
+    // drops players 10 yd up. Not in the stomach, where a fall sinks bots below the exit.
+    Aq40Encounter encounter = GetCurrentEncounter(bot);
+    if (encounter != Aq40Encounter::Twins && (encounter != Aq40Encounter::Cthun || InStomach(bot)))
+        return false;
+    if (IsSelfBot(bot) || !botAI->CanMove() || bot->IsFlying() || bot->HasAuraType(SPELL_AURA_HOVER))
+        return false;
+    float floor = bot->GetMapHeight(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    // C'Thun: only a short drop (a knockback, the 10-yd stomach drop onto C'Thun). On the entrance slope the height
+    // lookup finds ground far below the walkway and a fall drops bots through the world.
+    float drop = bot->GetPositionZ() - floor;
+    return floor > INVALID_HEIGHT && drop > 3.0f && (encounter == Aq40Encounter::Twins || drop < 15.0f);
+}
+
+bool Aq40AssignedTargetTrigger::IsActiveInEncounter()
+{
+    if (PlayerbotAI::IsHeal(bot) || !IsFreeToAct())
+        return false;
+    Unit* target = GetAssignedTarget(botAI);
+    return target && (AI_VALUE(Unit*, "current target") != target || bot->GetVictim() != target);
+}
+
+bool Aq40NoAssignedTargetTrigger::IsActiveInEncounter()
+{
+    if (PlayerbotAI::IsHeal(bot) || !IsFreeToAct() || !UsesAssignedTarget(bot) || GetAssignedTarget(botAI))
+        return false;
+    return bot->GetVictim() || (bot->GetPet() && bot->GetPet()->GetVictim());
+}
+
+bool Aq40TankShouldTauntTrigger::IsActiveInEncounter()
+{
+    if (!PlayerbotAI::IsTank(bot) || TauntSpell(bot).empty())
+        return false;
+    Unit* target = GetAssignedTarget(botAI);
+    return target && GetTankFor(bot, target) == bot && target->GetVictim() != bot && !Whirling(target);
+}
+
+bool Aq40RangedShouldHoldBossRangeTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetBossRangeGoal(botAI, goal);
+}
+
+// Trash
 
 bool Aq40MindControlTrigger::IsActive()
 {
-    // Mages polymorph; warlocks fear only when no mage is left to do it.
     uint8 const botClass = bot->getClass();
     if (botClass != CLASS_MAGE && botClass != CLASS_WARLOCK)
         return false;
 
-    if (!FindMindControlledMemberToControl(bot))
+    if (!GetInsaneMemberToControl(bot))
         return false;
 
     return botClass == CLASS_MAGE || !HasLivingGroupMemberOfClass(bot, CLASS_MAGE);
@@ -38,162 +93,425 @@ bool Aq40FearTrigger::IsActive()
     if (bot->getClass() != CLASS_SHAMAN)
         return false;
 
-    return AI_VALUE2(Unit*, "find target", "princess yauj") || AI_VALUE2(Unit*, "find target", "anubisath warder") ||
-           AI_VALUE2(Unit*, "find target", "qiraji champion");
+    return FindThreatTarget(bot, "princess yauj") || FindThreatTarget(bot, "anubisath warder") ||
+           FindThreatTarget(bot, "qiraji champion");
 }
 
-// Trash
-
-bool Aq40DefenderExplodeTrigger::IsActive() { return FindNearbyExplodingDefender(botAI) != nullptr; }
+bool Aq40DefenderExplodeTrigger::IsActive() { return GetNearbyExplodingDefender(botAI) != nullptr; }
 
 bool Aq40DefenderPlagueTrigger::IsActive()
 {
-    return !PlayerbotAI::IsTank(bot) && bot->HasAura(SPELL_DEFENDER_PLAGUE) && FindNearbyPlagueVictim(botAI);
+    return !PlayerbotAI::IsTank(bot) && bot->HasAura(Id(Aq40Spells::SPELL_DEFENDER_PLAGUE)) &&
+           GetNearbyPlagueVictim(botAI);
 }
 
 bool Aq40ThunderclapTrigger::IsActive()
 {
-    return PlayerbotAI::IsRanged(bot) && !PlayerbotAI::IsTank(bot) && FindNearbyThunderclapper(botAI);
+    return PlayerbotAI::IsRanged(bot) && !PlayerbotAI::IsTank(bot) && GetNearbyThunderclapper(botAI);
 }
 
 bool Aq40ObsidianManaTrigger::IsActive()
 {
     // Priests Mana Burn and hunters Viper Sting so the mob never fills up for its raid-wide blast.
     uint8 const botClass = bot->getClass();
-    return (botClass == CLASS_PRIEST || botClass == CLASS_HUNTER) && FindObsidianWithMana(botAI);
+    return (botClass == CLASS_PRIEST || botClass == CLASS_HUNTER) && GetObsidianWithMana(bot);
+}
+
+// The Prophet Skeram
+
+bool TheProphetSkeramRaidMemberMindControlledTrigger::IsActiveInEncounter()
+{
+    return IsFreeToAct() && GetMindControlledMember(bot);
+}
+
+bool TheProphetSkeramShouldMoveToPlatformTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetSkeramPlatformGoal(botAI, goal);
 }
 
 // Bug Trio
 
-bool Aq40KriPoisonCloudTrigger::IsActive()
+bool BugTrioPoisonCloudNearbyTrigger::IsActiveInEncounter()
 {
-    return IsBossInProgress(bot, BOSS_BUG_TRIO) &&
-           bot->FindNearestCreature(NPC_POISON_CLOUD, POISON_CLOUD_SAFE_DISTANCE);
+    Position goal;
+    return GetPoisonCloudEscapeGoal(botAI, goal);
+}
+
+bool BugTrioBossesTooCloseTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetTrioTankGoal(botAI, goal);
 }
 
 // Battleguard Sartura
 
-bool Aq40SarturaWhirlwindTrigger::IsActive() { return FindNearbyWhirlwind(botAI) != nullptr; }
-
-bool Aq40SarturaStunTrigger::IsActive()
-{
-    // Whirlwind makes her immune to stuns; between spins she can be stunned.
-    Unit* boss = AI_VALUE2(Unit*, "find target", "battleguard sartura");
-    return boss && boss->IsAlive() && !IsWhirlwinding(boss) && !boss->HasAuraType(SPELL_AURA_MOD_STUN);
-}
-
-// Princess Huhuran
-
-bool Aq40HuhuranShedThreatTrigger::IsActive() { return bot->GetVictim() && ShouldShedHuhuranThreat(botAI); }
+bool BattleguardSarturaWhirlwindNearbyTrigger::IsActiveInEncounter() { return GetWhirlwindInRange(bot) != nullptr; }
 
 // Fankriss the Unyielding
 
-bool Aq40FankrissTankSwapTrigger::IsActive()
+bool FankrissTheUnyieldingBossShouldBeTankedTrigger::IsActiveInEncounter()
 {
-    if (!IsSwapTank(bot) || GetAuraStacks(bot, SPELL_MORTAL_WOUND) > 0)
+    if (!PlayerbotAI::IsTank(bot))
         return false;
+    Creature* boss = GetBoss(bot);
+    return boss && GetTankFor(bot, boss) == bot &&
+           (AI_VALUE(Unit*, "current target") != boss || boss->GetVictim() != bot);
+}
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "fankriss the unyielding");
-    Unit* victim = boss ? boss->GetVictim() : nullptr;
-    Player* victimPlayer = victim ? victim->ToPlayer() : nullptr;
-    return victimPlayer && victimPlayer != bot && PlayerbotAI::IsTank(victimPlayer) &&
-           GetAuraStacks(victimPlayer, SPELL_MORTAL_WOUND) >= MORTAL_WOUND_SWAP_STACKS;
+bool FankrissTheUnyieldingSpawnShouldBeTankedTrigger::IsActiveInEncounter()
+{
+    if (!PlayerbotAI::IsTank(bot))
+        return false;
+    Creature* spawn = FindFankrissOwnedSpawn(bot);
+    return spawn && (AI_VALUE(Unit*, "current target") != spawn || spawn->GetVictim() != bot);
 }
 
 // Viscidus
 
-bool Aq40ViscidusFrostTrigger::IsActive()
+bool ViscidusShouldBeFrozenTrigger::IsActiveInEncounter() { return ViscidusShouldBeFrozen(bot) && IsFreeToAct(); }
+
+bool ViscidusIsFrozenTrigger::IsActiveInEncounter()
+{
+    if (PlayerbotAI::IsHeal(bot) || PlayerbotAI::IsRanged(bot) || !IsFreeToAct())
+        return false;
+    Unit* target = GetAssignedTarget(botAI);
+    return target && target->HasAura(Id(Aq40Spells::SPELL_VISCIDUS_FREEZE)) && bot->IsWithinMeleeRange(target) &&
+           (bot->GetVictim() != target || !bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING));
+}
+
+bool ViscidusToxinCloudNearbyTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return GetToxinEscapeGoal(botAI, goal);
+}
+
+bool ViscidusTankInToxinCloudsTrigger::IsActiveInEncounter()
+{
+    Creature* boss = GetBoss(bot);
+    return boss && boss->GetVictim() == bot && IsNearToxin(bot, bot->GetPosition(), ToxinTankAvoidRadius(boss));
+}
+
+bool ViscidusMeleeNearToxinCloudsTrigger::IsActiveInEncounter()
+{
+    if (!IsViscidusRingMelee(botAI) || !IsNearToxin(bot, bot->GetPosition(), TOXIN_MELEE_CONTROL_RADIUS))
+        return false;
+    Unit* target = GetAssignedTarget(botAI);
+    return !target || !bot->IsWithinMeleeRange(target) || IsNearToxin(bot, bot->GetPosition(), TOXIN_HAZARD_RADIUS);
+}
+
+bool ViscidusRangedShouldHoldRingTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetViscidusRingGoal(botAI, goal);
+}
+
+bool ViscidusMeleeNeedsFrostOilTrigger::IsActiveInEncounter() { return ViscidusMeleeNeedsFrostOil(botAI); }
+
+bool ViscidusShamanNeedsCleansingTotemTrigger::IsActiveInEncounter() { return ViscidusShamanNeedsCleansingTotem(bot); }
+
+// Princess Huhuran
+
+bool PrincessHuhuranFrenziedTrigger::IsActiveInEncounter()
+{
+    if (bot->getClass() != CLASS_HUNTER || !IsFreeToAct())
+        return false;
+    Creature* boss = GetBoss(bot);
+    return boss && boss->HasAura(Id(Aq40Spells::SPELL_FRENZY));
+}
+
+bool PrincessHuhuranWyvernStingOnTankTrigger::IsActiveInEncounter()
 {
     uint8 const botClass = bot->getClass();
-    if (PlayerbotAI::IsHeal(bot) ||
-        (botClass != CLASS_MAGE && botClass != CLASS_SHAMAN && botClass != CLASS_DEATH_KNIGHT))
+    if (botClass != CLASS_PALADIN && botClass != CLASS_DRUID && botClass != CLASS_SHAMAN)
         return false;
-
-    return IsViscidusFreezable(AI_VALUE2(Unit*, "find target", "viscidus"));
+    return IsFreeToAct() && GetWyvernStungTank(bot);
 }
 
-bool Aq40ViscidusPoisonShockTrigger::IsActive()
+bool PrincessHuhuranSoakerTooFarTrigger::IsActiveInEncounter()
 {
-    // Melee wait outside Poison Shock until he is frozen solid.
-    if (PlayerbotAI::IsTank(bot) || PlayerbotAI::IsRanged(bot))
-        return false;
-
-    Unit* boss = AI_VALUE2(Unit*, "find target", "viscidus");
-    return IsViscidusFreezable(boss) && bot->GetDistance2d(boss) < POISON_SHOCK_SAFE_DISTANCE;
+    Position goal;
+    return IsFreeToAct() && GetHuhuranSoakGoal(botAI, goal);
 }
 
-bool Aq40ViscidusToxicSlimeTrigger::IsActive()
+bool PrincessHuhuranRangedShouldSpreadTrigger::IsActiveInEncounter()
 {
-    return IsBossInProgress(bot, BOSS_VISCIDUS) && bot->FindNearestCreature(NPC_TOXIC_SLIME, TOXIN_SAFE_DISTANCE);
+    Position goal;
+    return IsFreeToAct() && GetHuhuranSpreadGoal(botAI, goal);
 }
 
 // Twin Emperors
 
-bool Aq40VeklorNeedsWarlockTankTrigger::IsActive()
+bool TwinEmperorsNonTankHasEmperorAggroTrigger::IsActiveInEncounter()
 {
-    std::optional<TwinEmperorsSide> const side = GetTwinEmperorsWarlockTankSide(bot);
-    Unit* twin = side ? FindTwinOnSide(botAI, *side) : nullptr;
-    return twin && twin->GetEntry() == NPC_VEKLOR;
+    uint8 const botClass = bot->getClass();
+    if (botClass != CLASS_PRIEST && botClass != CLASS_HUNTER && botClass != CLASS_ROGUE)
+        return false;
+    if (PlayerbotAI::IsTank(bot) || IsTwinLock(bot, bot) || !IsFreeToAct())
+        return false;
+    for (Creature* emperor : GetUnits(bot))
+        if (IsTwinEmperor(emperor) && emperor->GetVictim() == bot)
+            return true;
+    return false;
 }
 
-bool Aq40TwinEmperorsTankStationTrigger::IsActive()
+bool EmperorVeknilashHittingTankTrigger::IsActiveInEncounter()
 {
-    // Only the physical tanks wait by Vek'lor; the warlock tanks fight him.
-    if (GetTwinEmperorsWarlockTankSide(bot))
+    if (bot->getClass() != CLASS_WARRIOR || !PlayerbotAI::IsTank(bot) || !IsFreeToAct())
         return false;
-
-    std::optional<TwinEmperorsSide> const side = GetTwinEmperorsTankSide(bot);
-    Unit* twin = side ? FindTwinOnSide(botAI, *side) : nullptr;
-    if (!twin || twin->GetEntry() != NPC_VEKLOR)
-        return false;
-
-    float const distance = bot->GetExactDist2d(twin);
-    return distance < TWIN_TANK_STATION_MIN_DISTANCE || distance > TWIN_TANK_STATION_MAX_DISTANCE;
+    // Unbalancing Strike plus a swing can take a tank from full to dead within 2 seconds, so waiting for 35% is too
+    // late. One cooldown at a time, so the two cover separate windows.
+    bool covered = botAI->HasAura("shield wall", bot) || botAI->HasAura("last stand", bot);
+    return (IsHoldingVeknilash(bot) && !covered) || bot->GetHealthPct() < 35.0f;
 }
 
-bool Aq40TwinEmperorsHealerBlizzardTrigger::IsActive()
+bool TwinEmperorsHealerShouldFocusEmperorTargetsTrigger::IsActiveInEncounter()
 {
-    if (!PlayerbotAI::IsHeal(bot))
-        return false;
-
-    Unit* veklor = AI_VALUE2(Unit*, "find target", "emperor vek'lor");
-    return veklor && bot->GetExactDist2d(veklor) < VEKLOR_BLIZZARD_SAFE_DISTANCE;
+    return PlayerbotAI::IsHeal(bot) && IsFreeToAct() && GetTwinHealFocus(bot);
 }
 
-bool Aq40TwinEmperorsExplodingBugTrigger::IsActive()
+bool TwinEmperorsWarlockPetActiveTrigger::IsActiveInEncounter()
 {
-    return IsBossInProgress(bot, BOSS_TWIN_EMPERORS) && FindNearbyExplodingBug(botAI);
+    if (bot->getClass() != CLASS_WARLOCK || !IsFreeToAct())
+        return false;
+    Pet* pet = bot->GetPet();
+    return pet && pet->GetReactState() != REACT_PASSIVE;
+}
+
+bool TwinEmperorsWarlockWaitingTrigger::IsActiveInEncounter()
+{
+    if (!IsTwinLock(bot, bot) || !IsFreeToAct() || GetAssignedTarget(botAI))
+        return false;
+    // Between his phases a side's warlock refills mana with Life Tap (never while tanking: a phase costs ~4000 mana)
+    // and puts up Shadow Ward before the teleport window.
+    bool lifeTap = bot->GetPowerPct(POWER_MANA) < 85.0f && bot->GetHealthPct() > 60.0f;
+    bool shadowWard = TwinSwapWindow(bot) && !botAI->HasAura("shadow ward", bot);
+    return lifeTap || shadowWard;
+}
+
+bool EmperorVeklorHeldByWrongPlayerTrigger::IsActiveInEncounter()
+{
+    if (!IsTwinWaiter(bot, bot) || !IsFreeToAct() || TauntSpell(bot).empty())
+        return false;
+    // The warrior waiting beside a warlock-held Vek'lor peels him off anyone else (the puller at the opening, a
+    // healer later). His taunt copies only their small threat, so Searing Pain retakes him.
+    for (Creature* veklor : GetUnits(bot, Id(Aq40Npcs::NPC_VEKLOR)))
+        if (Player* lock = GetTankFor(bot, veklor); lock && lock != bot && IsTwinLock(bot, lock))
+            if (Unit* victim = veklor->GetVictim(); victim && victim != lock && victim != bot)
+                return true;
+    return false;
+}
+
+bool EmperorVeklorShouldBeTankedByWarlockTrigger::IsActiveInEncounter()
+{
+    if (!IsTwinLock(bot, bot) || !IsFreeToAct())
+        return false;
+    Unit* target = GetAssignedTarget(botAI);
+    return target && target->GetEntry() == Id(Aq40Npcs::NPC_VEKLOR);
+}
+
+bool EmperorVeklorWarlockTankLowHealthTrigger::IsActiveInEncounter()
+{
+    // Vek'lor's Shadow Bolt hits a warlock for ~3-4k. Below half health, a Voidwalker shields him with Sacrifice even
+    // though it stays passive for the rest of the fight.
+    if (!IsTwinLock(bot, bot) || bot->GetHealthPct() >= 50.0f)
+        return false;
+    Unit* target = GetAssignedTarget(botAI);
+    Pet* pet = bot->GetPet();
+    return target && target->GetEntry() == Id(Aq40Npcs::NPC_VEKLOR) && pet && pet->IsAlive() &&
+           pet->GetEntry() == Id(Aq40Npcs::NPC_VOIDWALKER) && !pet->HasUnitState(UNIT_STATE_CASTING);
+}
+
+bool EmperorVeklorTankInShoutRangeTrigger::IsActiveInEncounter()
+{
+    if ((bot->getClass() != CLASS_WARRIOR && bot->getClass() != CLASS_DRUID) || !IsFreeToAct())
+        return false;
+    // Vek'lor's tank waits outside melee, so Taunt alone only ties the puller's threat and he drifts back once it
+    // fades. The shout reaches him from the waiting spot and builds a margin.
+    Unit* target = GetAssignedTarget(botAI);
+    return target && target->GetEntry() == Id(Aq40Npcs::NPC_VEKLOR) && GetTankFor(bot, target) == bot &&
+           bot->GetDistance(target) <= 10.0f;
+}
+
+bool TwinEmperorsEmperorCannotReachTargetTrigger::IsActiveInEncounter()
+{
+    // An emperor that can't path to his target takes no damage and regenerates a third of his health every tick
+    // (Creature::RegenerateHealth).
+    return botAI->CanMove() && GetEmperorThatCannotReach(bot);
+}
+
+bool TwinEmperorsWarlockShouldTakeStartSpotTrigger::IsActive()
+{
+    Position spot;
+    return GetTwinPrepullSpot(botAI, spot);
+}
+
+bool TwinEmperorsExplodingBugNearbyTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return GetExplodingBugEscapeGoal(botAI, goal);
+}
+
+bool TwinEmperorsInBlizzardTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return GetBlizzardEscapeGoal(botAI, goal);
+}
+
+bool EmperorVeklorArcaneBurstRangeTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return GetVeklorEscapeGoal(botAI, goal);
+}
+
+bool EmperorVeknilashChoosingTargetAfterTeleportTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return GetVeknilashLandingEscapeGoal(botAI, goal);
+}
+
+bool TwinEmperorsTanksShouldHoldPlatformsTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetTwinTankGoal(botAI, goal);
+}
+
+bool EmperorVeklorWarlockTankOutOfRangeTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetTwinWarlockGoal(botAI, goal);
+}
+
+bool TwinEmperorsTeleportImminentTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetTwinMeleeSwapGoal(botAI, goal);
+}
+
+bool TwinEmperorsDpsShouldPositionTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetTwinDpsGoal(botAI, goal);
+}
+
+bool TwinEmperorsHealersShouldPositionTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetTwinHealerGoal(botAI, goal);
 }
 
 // Ouro
 
-bool Aq40OuroSandBlastTrigger::IsActive()
+bool OuroFrontalConeTrigger::IsActiveInEncounter()
 {
-    if (PlayerbotAI::IsTank(bot))
-        return false;
-
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ouro");
-    return boss && boss->GetVictim() != bot && boss->HasInArc(2.0f * SAND_BLAST_AVOID_ANGLE, bot);
+    Position goal;
+    return GetOuroConeEscapeGoal(botAI, goal);
 }
 
-bool Aq40OuroDirtMoundTrigger::IsActive()
+bool OuroDirtMoundNearbyTrigger::IsActiveInEncounter()
 {
-    return IsBossInProgress(bot, BOSS_OURO) && bot->FindNearestCreature(NPC_DIRT_MOUND, QUAKE_SAFE_DISTANCE);
+    Position goal;
+    return GetDirtMoundEscapeGoal(botAI, goal);
 }
 
 // C'Thun
 
-bool Aq40CthunDarkGlareTrigger::IsActive()
+bool CthunShouldAssignDpsPriorityTrigger::IsActiveInEncounter()
 {
-    Unit* eye = FindDarkGlaringEye(botAI);
-    return eye && std::abs(GetAngleFromDarkGlare(eye, bot)) < DARK_GLARE_DANGER_ANGLE;
+    if (!Aq40AssignedTargetTrigger::IsActiveInEncounter())
+        return false;
+    Position spot;
+    // A transfer owns the bot until it reaches its C'Thun spot: attack setup re-faces the target every tick and
+    // breaks up the walk the position action just started.
+    if (GetCthunPositionGoal(botAI, spot))
+        return false;
+    // Weakened burn: melee hit C'Thun only from within 10 yd of his center; until then they walk in.
+    return !CthunMeleeBurn(botAI) || bot->GetExactDist2d(GetAssignedTarget(botAI)) <= CTHUN_BURN_MELEE_REACH;
 }
 
-bool Aq40CthunStomachExitTrigger::IsActive()
+bool CthunMeleeOutOfBurnRangeTrigger::IsActiveInEncounter()
 {
-    if (!IsInCthunStomach(bot))
+    if (!CthunMeleeBurn(botAI) || !bot->GetVictim())
         return false;
+    Unit* target = GetAssignedTarget(botAI);
+    return target && bot->GetExactDist2d(target) > CTHUN_BURN_MELEE_REACH;
+}
 
-    return GetAuraStacks(bot, SPELL_DIGESTIVE_ACID) >= DIGESTIVE_ACID_EXIT_STACKS ||
-           !bot->FindNearestCreature(NPC_FLESH_TENTACLE, CTHUN_STOMACH_SEARCH_RANGE);
+bool CthunHealersShouldDamageCthunTrigger::IsActiveInEncounter()
+{
+    // While C'Thun is Weakened there is no healing to be done, so healers damage him too.
+    if (!PlayerbotAI::IsHeal(bot) || InStomach(bot) || !IsFreeToAct())
+        return false;
+    Creature* body = GetCthunBody(bot);
+    return body && IsCthunWeakened(bot) && IsAllowedDamage(bot, body);
+}
+
+bool CthunHealersShouldDamageFleshTentaclesTrigger::IsActiveInEncounter()
+{
+    // A swallowed healer damages the Flesh Tentacles: its heals can't reach the raid ~170 yd above. Heals on anyone
+    // inside still rank above this.
+    if (!PlayerbotAI::IsHeal(bot) || !InStomach(bot) || StomachExitNeeded(bot) || !IsFreeToAct())
+        return false;
+    for (Creature* flesh : GetUnits(bot, Id(Aq40Npcs::NPC_FLESH_TENTACLE)))
+        if (IsAllowedDamage(bot, flesh))
+            return true;
+    return false;
+}
+
+bool CthunOnSpitOutCircleTrigger::IsActiveInEncounter()
+{
+    // A player on C'Thun's center is spat out by area trigger 4036, which only a client fires.
+    if (IsSelfBot(bot) || InStomach(bot) || !botAI->CanMove() ||
+        bot->GetExactDist2d(&CTHUN_CENTER) >= CTHUN_SPIT_OUT_RADIUS)
+        return false;
+    Aq40BotCache const& cache = BotCache(botAI);
+    return !cache.spitAttemptTime || getMSTimeDiff(cache.spitAttemptTime, getMSTime()) > 3 * IN_MILLISECONDS;
+}
+
+bool CthunPullerShouldWalkInTrigger::IsActive()
+{
+    Position spot;
+    return GetCthunPullerPrepullSpot(botAI, spot);
+}
+
+bool CthunRaidShouldTrailPullerTrigger::IsActive()
+{
+    Position spot;
+    return GetCthunTrailSpot(botAI, spot);
+}
+
+bool CthunShouldLeaveStomachTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return GetStomachExitGoal(botAI, goal);
+}
+
+bool EyeOfCthunDarkGlareIncomingTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return GetDarkGlareEscapeGoal(botAI, goal);
+}
+
+bool EyeOfCthunPullerHoldingTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetCthunPullerHoldGoal(botAI, goal);
+}
+
+bool EyeOfCthunOutOfAssignedSpotTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetCthunSpotGoal(botAI, goal);
+}
+
+bool CthunOutOfStackTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetCthunStackGoal(botAI, goal);
+}
+
+bool CthunMeleeShouldCloseInForBurnTrigger::IsActiveInEncounter()
+{
+    Position goal;
+    return IsFreeToAct() && GetCthunMeleeBurnGoal(botAI, goal);
 }

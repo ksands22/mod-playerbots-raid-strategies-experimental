@@ -36,7 +36,13 @@ namespace BlackwingLairHelpers
 
         // Nefarian
         SPELL_WILD_MAGIC = 23410,
-        SPELL_CORRUPTED_HEALING = 23401
+        SPELL_CORRUPTED_HEALING = 23401,
+
+        // Priest talent and glyph that add a direct heal to Renew and Power Word: Shield
+        SPELL_EMPOWERED_RENEW_R1 = 63534,
+        SPELL_EMPOWERED_RENEW_R2 = 63542,
+        SPELL_EMPOWERED_RENEW_R3 = 63543,
+        SPELL_GLYPH_OF_POWER_WORD_SHIELD = 55672
     };
 
     enum class BlackwingLairGameObjects : uint32
@@ -61,6 +67,9 @@ namespace BlackwingLairHelpers
         NPC_CORRUPTED_STONESKIN_TOTEM = 14663,
         NPC_CORRUPTED_HEALING_TOTEM = 14664,
         NPC_CORRUPTED_WINDFURY_TOTEM = 14666,
+
+        // Nefarian phase 3
+        NPC_BONE_CONSTRUCT = 14605,
 
         // Trash
         NPC_DEATH_TALON_WYRMGUARD = 12460
@@ -88,6 +97,10 @@ namespace BlackwingLairHelpers
     bool IsFiremawHealerSpot(Player const* bot, Unit const* tank, Position const& spot, float healRange);
     // The corrupted totem to kill next, or Nefarian once they are gone; null when the skull is already right.
     Unit* GetCorruptedTotemMarkTarget(PlayerbotAI* botAI);
+    bool IsCorruptedTotemEntry(uint32 entry);
+    bool IsBoneConstruct(Unit const* unit);
+    // True while a raised Bone Construct is fighting the raid.
+    bool HasBoneConstructAttacker(PlayerbotAI* botAI);
     // Corrupted Healing turns these priest heals into damage on their target.
     bool IsCorruptedHealingSpell(std::string const& spell);
     bool IsCastingCorruptedHealingSpell(PlayerbotAI* botAI);

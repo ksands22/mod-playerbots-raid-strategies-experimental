@@ -8,14 +8,20 @@
 #define PLAYERBOTS_SWPSTRATEGY_H
 
 #include "Strategy.h"
+#include <string>
+#include <vector>
 
-class RaidSunwellPlateauStrategy : public Strategy
+class RaidSwpStrategy : public Strategy
 {
 public:
-    RaidSunwellPlateauStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
+    RaidSwpStrategy(PlayerbotAI* botAI) : Strategy(botAI) {}
     std::string const getName() override { return "sunwell"; }
+
     void InitTriggers(std::vector<TriggerNode*>& triggers) override;
     void InitMultipliers(std::vector<Multiplier*>& multipliers) override;
+
+    bool HasTargetExclusions() const override { return true; }
+    void AppendTargetExclusions(GuidSet& exclusions, TargetValueExclusionType type) override;
 };
 
 #endif

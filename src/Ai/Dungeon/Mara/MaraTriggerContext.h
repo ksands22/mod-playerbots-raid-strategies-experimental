@@ -15,14 +15,16 @@ class VanillaDungeonMaraudonTriggerContext : public NamedObjectContext<Trigger>
 public:
     VanillaDungeonMaraudonTriggerContext()
     {
-        // Tinkerer Gizlock
+        creators["maraudon poison shock"] = &VanillaDungeonMaraudonTriggerContext::poison_shock;
+        creators["maraudon pet hazard"] = &VanillaDungeonMaraudonTriggerContext::pet_hazard;
         creators["gizlock dragon gun"] = &VanillaDungeonMaraudonTriggerContext::gizlock_dragon_gun;
-
-        // Princess Theradras
         creators["theradras dust field"] = &VanillaDungeonMaraudonTriggerContext::theradras_dust_field;
     }
 
 private:
+    static Trigger* poison_shock(PlayerbotAI* botAI) { return new MaraudonPoisonShockTrigger(botAI); }
+
+    static Trigger* pet_hazard(PlayerbotAI* botAI) { return new MaraudonPetHazardTrigger(botAI); }
     static Trigger* gizlock_dragon_gun(PlayerbotAI* botAI) { return new GizlockDragonGunTrigger(botAI); }
     static Trigger* theradras_dust_field(PlayerbotAI* botAI) { return new TheradrasDustFieldTrigger(botAI); }
 };

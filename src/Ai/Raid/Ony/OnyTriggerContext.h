@@ -23,6 +23,8 @@ public:
         creators["ony phase 3 tremor totem"] = &RaidOnyxiaTriggerContext::phase_3_tremor_totem;
         creators["ony main tank needs fear ward"] = &RaidOnyxiaTriggerContext::main_tank_needs_fear_ward;
         creators["ony bellowing roar"] = &RaidOnyxiaTriggerContext::bellowing_roar;
+        creators["ony phase three threat hold"] = &RaidOnyxiaTriggerContext::phase_three_threat_hold;
+        creators["ony no encounter in progress"] = &RaidOnyxiaTriggerContext::no_encounter_in_progress;
     }
 
 private:
@@ -37,6 +39,11 @@ private:
         return new OnyxiaMainTankNeedsFearWardTrigger(botAI);
     }
     static Trigger* bellowing_roar(PlayerbotAI* botAI) { return new OnyxiaBellowingRoarTrigger(botAI); }
+    static Trigger* phase_three_threat_hold(PlayerbotAI* botAI) { return new OnyxiaPhaseThreeThreatHoldTrigger(botAI); }
+    static Trigger* no_encounter_in_progress(PlayerbotAI* botAI)
+    {
+        return new OnyxiaNoEncounterInProgressTrigger(botAI);
+    }
 };
 
 #endif

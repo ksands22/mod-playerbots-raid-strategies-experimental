@@ -8,6 +8,7 @@
 #include "DMActions.h"
 #include "DMShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace DMShared;
 
@@ -21,7 +22,7 @@ float TortheldrinWhirlwindMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<TortheldrinAvoidWhirlwindAction*>(action))
         return 1.0f;
 
-    Unit* tortheldrin = AI_VALUE2(Unit*, "find target", "prince tortheldrin");
+    Unit* tortheldrin = FindThreatTarget(bot, "prince tortheldrin");
     if (!tortheldrin || !tortheldrin->HasAura(SPELL_TORTHELDRIN_WHIRLWIND))
         return 1.0f;
 

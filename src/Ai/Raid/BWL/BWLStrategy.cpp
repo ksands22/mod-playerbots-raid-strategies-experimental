@@ -7,7 +7,10 @@
 #include "BWLStrategy.h"
 #include "BWLHelpers.h"
 #include "BWLMultipliers.h"
+#include "Group.h"
 #include "Playerbots.h"
+#include "RtiTargetValue.h"
+#include "ThreatHelpers.h"
 
 void RaidBwlStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
@@ -54,6 +57,8 @@ void RaidBwlStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(new TriggerNode("bwl affliction bronze", {
         NextAction("bwl use hourglass sand", ACTION_RAID) }));
+    triggers.push_back(new TriggerNode("bwl chromaggus fire resistance", {
+        NextAction("bwl chromaggus fire resistance", ACTION_RAID) }));
     triggers.push_back(new TriggerNode("bwl chromaggus off tank", {
         NextAction("bwl chromaggus taunt", ACTION_EMERGENCY + 1) }));
 
@@ -83,18 +88,51 @@ void RaidBwlStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
     multipliers.push_back(new NefarianCorruptedHealingMultiplier(botAI));
 }
 
+// Corrupted totems drop at the shamans' feet. Ranged follow the skull to them; melee stay on Nefarian
+// and take a skulled totem only when it is already in reach.
+static void AppendMeleeCorruptedTotemExclusion(PlayerbotAI* botAI, GuidSet& exclusions)
+{
+    Player* bot = botAI->GetBot();
+    Group* group = bot->GetGroup();
+    if (!group || !PlayerbotAI::IsMelee(bot))
+        return;
+
+    ObjectGuid const skullGuid = group->GetTargetIcon(RtiTargetValue::skullIndex);
+    if (skullGuid.IsEmpty() || !BlackwingLairHelpers::IsCorruptedTotemEntry(skullGuid.GetEntry()))
+        return;
+
+    Unit* totem = botAI->GetUnit(skullGuid);
+    if (totem && !bot->IsWithinMeleeRange(totem))
+        exclusions.insert(skullGuid);
+}
+
 void RaidBwlStrategy::AppendTargetExclusions(GuidSet& exclusions, TargetValueExclusionType type)
 {
+    Player* bot = botAI->GetBot();
+    AiObjectContext* context = botAI->GetAiObjectContext();
+    if (type == TargetValueExclusionType::DpsTarget || type == TargetValueExclusionType::DebuffTarget)
+    {
+        // Nefarian is not a target while Bone Constructs are in combat, so DPS clear them first. His tank stays on him.
+        if (!PlayerbotAI::IsTank(bot) && !PlayerbotAI::IsHeal(bot) &&
+            BlackwingLairHelpers::HasBoneConstructAttacker(botAI))
+        {
+            if (Unit* nefarian = FindThreatTarget(bot, "nefarian"))
+                exclusions.insert(nefarian->GetGUID());
+        }
+
+        if (type == TargetValueExclusionType::DpsTarget)
+            AppendMeleeCorruptedTotemExclusion(botAI, exclusions);
+        return;
+    }
+
     if (type != TargetValueExclusionType::TankTarget)
         return;
 
-    AiObjectContext* context = botAI->GetAiObjectContext();
-    if (Unit* broodlord = AI_VALUE2(Unit*, "find target", "broodlord lashlayer"))
+    if (Unit* broodlord = FindThreatTarget(bot, "broodlord lashlayer"))
     {
         Unit* bossVictim = broodlord->GetVictim();
         Player* bossVictimPlayer = bossVictim ? bossVictim->ToPlayer() : nullptr;
 
-        Unit* bot = botAI->GetBot();
         if (!bossVictimPlayer || !PlayerbotAI::IsTank(bossVictimPlayer) || bossVictim == bot)
         {
             // Only the tank actually holding the boss keeps it as its target at all times.
@@ -120,5 +158,33 @@ void RaidBwlStrategy::AppendTargetExclusions(GuidSet& exclusions, TargetValueExc
                     exclusions.insert(guid);
             }
         }
+    }
+
+    if (Unit* nefarian = FindThreatTarget(bot, "nefarian"))
+    {
+        // The tank holding Nefarian ignores everything else, e.g. the Bone Constructs he raises at 20%.
+        // While no tank holds him (tank died), the main tank, or the first living assist tank, takes him.
+        Unit* bossVictim = nefarian->GetVictim();
+        Player* bossVictimPlayer = bossVictim ? bossVictim->ToPlayer() : nullptr;
+        bool holdsBoss = bossVictim == bot;
+        if (!holdsBoss && (!bossVictimPlayer || !PlayerbotAI::IsTank(bossVictimPlayer)))
+        {
+            Unit* mainTank = botAI->GetUnit(PlayerbotAI::GetMainTankGuid(bot->GetGroup()));
+            holdsBoss = mainTank && mainTank->IsAlive() ? PlayerbotAI::IsMainTank(bot)
+                                                        : PlayerbotAI::IsAssistTankOfIndex(bot, 0, true);
+        }
+
+        if (holdsBoss)
+        {
+            for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
+            {
+                if (guid != nefarian->GetGUID())
+                    exclusions.insert(guid);
+            }
+        }
+        // While a tank holds him, the other tanks stay on the constructs. Loose on the raid, any tank may take him.
+        else if (bossVictimPlayer && PlayerbotAI::IsTank(bossVictimPlayer) &&
+                 BlackwingLairHelpers::HasBoneConstructAttacker(botAI))
+            exclusions.insert(nefarian->GetGUID());
     }
 }

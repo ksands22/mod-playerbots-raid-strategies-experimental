@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "SVShared.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace SVShared;
@@ -17,7 +18,7 @@ using namespace SVShared;
 bool SteamriggerIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, SV_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "mekgineer steamrigger");
+            FindThreatTarget(bot, "mekgineer steamrigger");
 }
 
 // Warlord Kalithresh
@@ -25,5 +26,5 @@ bool SteamriggerIsActiveTrigger::IsActive()
 bool KalithreshIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, SV_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "warlord kalithresh");
+            FindThreatTarget(bot, "warlord kalithresh");
 }

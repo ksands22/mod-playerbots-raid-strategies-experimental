@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "MTShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace MTShared;
@@ -25,5 +26,5 @@ bool PandemoniusDarkShellTrigger::IsActive()
 bool ShaffarIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, MT_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "nexus-prince shaffar");
+            FindThreatTarget(bot, "nexus-prince shaffar");
 }

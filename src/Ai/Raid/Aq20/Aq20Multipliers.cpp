@@ -11,6 +11,7 @@
 #include "GenericSpellActions.h"
 #include "Playerbots.h"
 #include "ReachTargetActions.h"
+#include "ThreatHelpers.h"
 
 using namespace Aq20Helpers;
 using namespace EncounterHelpers;
@@ -21,7 +22,7 @@ float KurinnaxxMortalWoundMultiplier::GetValue(Action* action)
     if (!IsTauntAction(bot, action) || GetAuraStacks(bot, SPELL_MORTAL_WOUND) < KURINNAXX_SWAP_STACKS)
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "kurinnaxx") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "kurinnaxx") ? 0.0f : 1.0f;
 }
 
 float AyamissMultiplier::GetValue(Action* action)
@@ -35,7 +36,7 @@ float AyamissMultiplier::GetValue(Action* action)
     else if (dynamic_cast<AttackAction*>(action))
         target = AI_VALUE(Unit*, "current target");
 
-    if (!target || target != AI_VALUE2(Unit*, "find target", "ayamiss the hunter"))
+    if (!target || target != FindThreatTarget(bot, "ayamiss the hunter"))
         return 1.0f;
 
     // In the air she stings the top-threat ranged player; at 20 stacks it lets someone else take her.
@@ -56,6 +57,6 @@ float BuruChasedMultiplier::GetValue(Action* action)
         return 1.0f;
 
     // The chased player is always on his threat list, so the cached lookup finds him.
-    Unit* buru = AI_VALUE2(Unit*, "find target", "buru the gorger");
+    Unit* buru = FindThreatTarget(bot, "buru the gorger");
     return IsBuruEggPhase(buru) && buru->GetVictim() == bot ? 0.0f : 1.0f;
 }

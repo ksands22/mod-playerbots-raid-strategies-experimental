@@ -9,6 +9,9 @@
 
 void RaidOnyxiaStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 {
+    triggers.push_back(new TriggerNode(
+        "ony no encounter in progress", { NextAction("ony reset encounter state", ACTION_EMERGENCY + 10) }));
+
     // ----------- Phase 1 (100% - 65%) -----------
 
     triggers.push_back(new TriggerNode(
@@ -40,9 +43,11 @@ void RaidOnyxiaStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)
 
     triggers.push_back(new TriggerNode(
         "ony bellowing roar", { NextAction("ony berserker rage", ACTION_EMERGENCY + 6) }));
+        "ony phase three threat hold", { NextAction("ony stop attack", ACTION_RAID + 2) }));
 }
 
 void RaidOnyxiaStrategy::InitMultipliers(std::vector<Multiplier*>& multipliers)
 {
     multipliers.push_back(new OnyxiaKeepTremorTotemMultiplier(botAI));
+    multipliers.push_back(new OnyxiaPhaseThreeThreatMultiplier(botAI));
 }

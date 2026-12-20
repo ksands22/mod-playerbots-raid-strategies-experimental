@@ -7,6 +7,7 @@
 #include "BFActions.h"
 #include "BFShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BFShared;
 
@@ -14,7 +15,7 @@ using namespace BFShared;
 
 bool KelidanAvoidBurningNovaAction::Execute(Event /*event*/)
 {
-    Unit* kelidan = AI_VALUE2(Unit*, "find target", "keli'dan the breaker");
+    Unit* kelidan = FindThreatTarget(bot, "keli'dan the breaker");
     if (!kelidan)
         return false;
 

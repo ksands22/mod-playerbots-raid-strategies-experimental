@@ -7,6 +7,7 @@
 #include "TotcTriggers.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "TotcHelpers.h"
 
 using namespace EncounterHelpers;
@@ -43,7 +44,7 @@ bool TotcGormokImpaleTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* gormok = AI_VALUE2(Unit*, "find target", "gormok the impaler");
+    Unit* gormok = FindThreatTarget(bot, "gormok the impaler");
     Unit* victim = gormok ? gormok->GetVictim() : nullptr;
     if (!victim || victim == bot || GetDifficultyAuraStacks(victim, SPELL_IMPALE) < IMPALE_SWAP_STACKS)
         return false;
@@ -55,7 +56,7 @@ bool TotcGormokImpaleTrigger::IsActive()
 bool TotcSnoboldVassalTrigger::IsActive()
 {
     // Guides kill the Snobold Vassals that jump onto players' heads.
-    if (!PlayerbotAI::IsDps(bot) || !AI_VALUE2(Unit*, "find target", "gormok the impaler"))
+    if (!PlayerbotAI::IsDps(bot) || !FindThreatTarget(bot, "gormok the impaler"))
         return false;
 
     Unit* target = AI_VALUE(Unit*, "current target");
@@ -133,7 +134,7 @@ bool TotcLegionFlameTrigger::IsActive()
 
 bool TotcJaraxxusAddTrigger::IsActive()
 {
-    if (!PlayerbotAI::IsDps(bot) || !AI_VALUE2(Unit*, "find target", "lord jaraxxus"))
+    if (!PlayerbotAI::IsDps(bot) || !FindThreatTarget(bot, "lord jaraxxus"))
         return false;
 
     Unit* add = GetJaraxxusAddToKill(botAI);
@@ -163,7 +164,7 @@ bool TotcChampionCrowdControlTrigger::IsActive()
 
 bool TotcTwinsWrongEssenceTrigger::IsActive()
 {
-    if (!AI_VALUE2(Unit*, "find target", "fjola lightbane") && !AI_VALUE2(Unit*, "find target", "eydis darkbane"))
+    if (!FindThreatTarget(bot, "fjola lightbane") && !FindThreatTarget(bot, "eydis darkbane"))
         return false;
 
     return !HasEssence(bot, WantsLightEssence(botAI));
@@ -203,7 +204,7 @@ bool TotcSpikeNearbyTrigger::IsActive()
 bool TotcBurrowerUntankedTrigger::IsActive()
 {
     // Guides hold the Nerubian Burrowers on the off-tanks.
-    if (!PlayerbotAI::IsAssistTank(bot) || !AI_VALUE2(Unit*, "find target", "anub'arak"))
+    if (!PlayerbotAI::IsAssistTank(bot) || !FindThreatTarget(bot, "anub'arak"))
         return false;
 
     return GetUntankedNpc(botAI, NPC_NERUBIAN_BURROWER) != nullptr;

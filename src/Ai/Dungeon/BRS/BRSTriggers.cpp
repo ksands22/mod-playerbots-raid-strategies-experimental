@@ -8,6 +8,7 @@
 #include "BRSHelpers.h"
 #include "BRSShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BRSShared;
 
@@ -18,7 +19,7 @@ bool RendWhirlwindTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* rend = AI_VALUE2(Unit*, "find target", "warchief rend blackhand");
+    Unit* rend = FindThreatTarget(bot, "warchief rend blackhand");
     if (!rend || !rend->HasAura(SPELL_REND_WHIRLWIND))
         return false;
 
@@ -29,7 +30,7 @@ bool RendWhirlwindTrigger::IsActive()
 
 bool DrakkisathConflagrationTrigger::IsActive()
 {
-    if (!AI_VALUE2(Unit*, "find target", "general drakkisath"))
+    if (!FindThreatTarget(bot, "general drakkisath"))
         return false;
 
     return GetNearbyConflagratedMember(bot);

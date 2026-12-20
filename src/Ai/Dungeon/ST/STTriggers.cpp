@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "STShared.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace STShared;
@@ -19,6 +20,6 @@ bool AtalaiDefendersTotemsTrigger::IsActive()
     if (!IsMechanicTrackerBot(bot, ST_MAP_ID))
         return false;
 
-    return  AI_VALUE2(Unit*, "find target", "mijan") ||
-            AI_VALUE2(Unit*, "find target", "zolo");
+    return FindThreatTarget(bot, "mijan") ||
+            FindThreatTarget(bot, "zolo");
 }

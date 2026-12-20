@@ -50,6 +50,9 @@ public:
         creators["high king maulgar hunter should misdirect"] =
             &RaidGruulsLairTriggerContext::high_king_maulgar_hunter_should_misdirect;
 
+        creators["high king maulgar pet should switch target"] =
+            &RaidGruulsLairTriggerContext::high_king_maulgar_pet_should_switch_target;
+
         // Gruul the Dragonkiller
         creators["gruul the dragonkiller should be tanked"] =
             &RaidGruulsLairTriggerContext::gruul_the_dragonkiller_should_be_tanked;
@@ -70,7 +73,6 @@ private:
     {
         return new GruulsLairNoEncounterInProgressTrigger(botAI);
     }
-
     static Trigger* gruuls_lair_class_roles_should_be_assigned(PlayerbotAI* botAI)
     {
         return new GruulsLairClassRolesShouldBeAssignedTrigger(botAI);
@@ -113,6 +115,10 @@ private:
     static Trigger* high_king_maulgar_hunter_should_misdirect(PlayerbotAI* botAI)
     {
         return new HighKingMaulgarHunterShouldMisdirectTrigger(botAI);
+    }
+    static Trigger* high_king_maulgar_pet_should_switch_target(PlayerbotAI* botAI)
+    {
+        return new HighKingMaulgarPetShouldSwitchTargetTrigger(botAI);
     }
 
     // Gruul the Dragonkiller

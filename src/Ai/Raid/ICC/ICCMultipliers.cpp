@@ -25,13 +25,14 @@
 #include "ReachTargetActions.h"
 #include "RogueActions.h"
 #include "ShamanActions.h"
+#include "ThreatHelpers.h"
 #include "UseMeetingStoneAction.h"
 #include "WarriorActions.h"
 
 // Lady Deathwhisper
 float IccLadyDeathwhisperMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "lady deathwhisper");
+    Unit* boss = FindThreatTarget(bot, "lady deathwhisper");
     if (!boss)
         return 1.0f;
 
@@ -66,7 +67,7 @@ float IccLadyDeathwhisperMultiplier::GetValue(Action* action)
 // dbs
 float IccAddsDbsMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "deathbringer saurfang");
+    Unit* boss = FindThreatTarget(bot, "deathbringer saurfang");
     if (!boss)
         return 1.0f;
 
@@ -148,7 +149,7 @@ float IccGunshipMultiplier::GetValue(Action* action)
 // Dogs
 float IccDogsMultiplier::GetValue(Action* action)
 {
-    if (!AI_VALUE2(Unit*, "find target", "stinky") && !AI_VALUE2(Unit*, "find target", "precious"))
+    if (!FindThreatTarget(bot, "stinky") && !FindThreatTarget(bot, "precious"))
         return 1.0f;
 
     if (PlayerbotAI::IsTank(bot))
@@ -178,7 +179,7 @@ float IccDogsMultiplier::GetValue(Action* action)
 // Festergut
 float IccFestergutMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "festergut");
+    Unit* boss = FindThreatTarget(bot, "festergut");
     if (!boss)
         return 1.0f;
 
@@ -241,7 +242,7 @@ float IccFestergutMultiplier::GetValue(Action* action)
 // Rotface
 float IccRotfaceMultiplier::GetValue(Action* action)
 {
-    Unit* boss1 = AI_VALUE2(Unit*, "find target", "rotface");
+    Unit* boss1 = FindThreatTarget(bot, "rotface");
     if (!boss1)
         return 1.0f;
 
@@ -314,13 +315,13 @@ float IccRotfaceMultiplier::GetValue(Action* action)
 // pp
 float IccAddsPutricideMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "professor putricide");
+    Unit* boss = FindThreatTarget(bot, "professor putricide");
     if (!boss)
         return 1.0f;
-    Unit* boss1 = AI_VALUE2(Unit*, "find target", "rotface");
+    Unit* boss1 = FindThreatTarget(bot, "rotface");
     if (boss1)
         return 1.0f;
-    Unit* boss2 = AI_VALUE2(Unit*, "find target", "festergut");
+    Unit* boss2 = FindThreatTarget(bot, "festergut");
     if (boss2)
         return 1.0f;
 
@@ -448,7 +449,7 @@ float IccAddsPutricideMultiplier::GetValue(Action* action)
 // bpc
 float IccBpcAssistMultiplier::GetValue(Action* action)
 {
-    Unit* keleseth = AI_VALUE2(Unit*, "find target", "prince keleseth");
+    Unit* keleseth = FindThreatTarget(bot, "prince keleseth");
     if (!keleseth)
         return 1.0f;
 
@@ -585,7 +586,7 @@ float IccBpcAssistMultiplier::GetValue(Action* action)
         !dynamic_cast<ReachTargetAction*>(action))
         return 0.0f;
 
-    Unit* valanar = AI_VALUE2(Unit*, "find target", "prince valanar");
+    Unit* valanar = FindThreatTarget(bot, "prince valanar");
     if (!valanar)
         return 1.0f;
 
@@ -643,7 +644,7 @@ float IccBpcAssistMultiplier::GetValue(Action* action)
 //BQL
 float IccBqlMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "blood-queen lana'thel");
+    Unit* boss = FindThreatTarget(bot, "blood-queen lana'thel");
     if (!boss)
         return 1.0f;
 
@@ -986,7 +987,7 @@ float IccLichKingAddsMultiplier::GetValue(Action* action)
         return 1.0f;
     }
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "the lich king");
+    Unit* boss = FindThreatTarget(bot, "the lich king");
     if (!boss)
         return 1.0f;
 
@@ -995,7 +996,7 @@ float IccLichKingAddsMultiplier::GetValue(Action* action)
         dynamic_cast<CastCleanseDiseaseOnPartyAction*>(action) ||
         dynamic_cast<CastCleanseSpiritCurseOnPartyAction*>(action) || dynamic_cast<CastCleanseSpiritAction*>(action))
     {
-        Unit* boss = AI_VALUE2(Unit*, "find target", "the lich king");
+        Unit* boss = FindThreatTarget(bot, "the lich king");
         if (!boss)
             return 1.0f;
 

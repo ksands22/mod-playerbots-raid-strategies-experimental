@@ -10,6 +10,7 @@
 #include "PathGenerator.h"
 #include "Playerbots.h"
 #include "RtiTargetValue.h"
+#include "ThreatHelpers.h"
 #include <array>
 #include <cmath>
 
@@ -61,7 +62,7 @@ bool BwlTurnOffSuppressionDeviceAction::Execute(Event /*event*/)
 
 bool BwlRazorgoreAvoidAoeAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "razorgore the untamed");
+    Unit* boss = FindThreatTarget(bot, "razorgore the untamed");
     if (!boss)
         return false;
 
@@ -110,7 +111,7 @@ bool BwlRazorgoreAvoidAoeAction::Execute(Event /*event*/)
 
 bool BwlRazorgoreMarkBossAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "razorgore the untamed");
+    Unit* boss = FindThreatTarget(bot, "razorgore the untamed");
     if (!boss)
         return false;
 
@@ -144,7 +145,7 @@ bool BwlRazorgoreMarkBossAction::isUseful()
 
 bool BwlVaelastraszMoveAwayAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "vaelastrasz the corrupt");
+    Unit* boss = FindThreatTarget(bot, "vaelastrasz the corrupt");
 
     // Current target with Burning Adrenaline stays put when Vaelastrasz is alive.
     if (boss && boss->IsAlive() && boss->GetVictim() == bot)
@@ -271,7 +272,7 @@ bool BwlVaelastraszMoveAwayAction::MoveAlongFleeDirection(Unit const* boss, floa
 
 bool BwlBroodlordRangedMoveAwayAction::Execute(Event /*event*/)
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "broodlord lashlayer"))
+    if (Unit* boss = FindThreatTarget(bot, "broodlord lashlayer"))
     {
         float distToTravel = BROODLORD_SAFE_DISTANCE - bot->GetDistance2d(boss);
         if (distToTravel > 0.0f)
@@ -310,7 +311,7 @@ bool BwlFiremawHideFromFlameBuffetAction::IsHideSpot(Unit const* boss, Unit cons
 
 bool BwlFiremawHideFromFlameBuffetAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "firemaw");
+    Unit* boss = FindThreatTarget(bot, "firemaw");
     if (!boss)
         return false;
 
@@ -377,7 +378,7 @@ bool BwlFiremawHideFromFlameBuffetAction::FindHideSpot(Unit const* boss, Unit co
 
 bool BwlEbonrocTauntAction::Execute(Event event)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ebonroc");
+    Unit* boss = FindThreatTarget(bot, "ebonroc");
     if (!boss)
         return false;
 
@@ -396,7 +397,7 @@ bool BwlUseHourglassSandAction::Execute(Event /*event*/)
 
 bool BwlChromaggusTauntAction::Execute(Event event)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "chromaggus");
+    Unit* boss = FindThreatTarget(bot, "chromaggus");
     if (!boss)
         return false;
 

@@ -12,21 +12,18 @@
 #include "RtiTargetValue.h"
 #include "Spell.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 
 namespace MoltenCoreHelpers
 {
-constexpr uint32 MAJORDOMO_ELITE_COUNT = 4;
-
-// Adds before bosses. Majordomo follows the guides' "Follow the Leader" order:
-// one Elite, then all four Healers, then the remaining Elites.
-static uint8 GetKillPriority(uint32 entry, bool firstEliteDown)
+// Adds before bosses. Majordomo's Healers die before his Elites: they heal the Elites and each other.
+static uint8 GetKillPriority(uint32 entry)
 {
     switch (entry)
     {
-        case NPC_FLAMEWAKER_ELITE:
-            return firstEliteDown ? 2 : 3;
         case NPC_FLAMEWAKER_HEALER:
-            return firstEliteDown ? 3 : 2;
+            return 3;
+        case NPC_FLAMEWAKER_ELITE:
         case NPC_FLAMEWAKER_PROTECTOR:
         case NPC_FLAMEWAKER:
         case NPC_FLAMEWAKER_PRIEST:
@@ -49,26 +46,18 @@ Unit* GetKillOrderMarkTarget(PlayerbotAI* botAI)
     if (!group)
         return nullptr;
 
-    GuidVector const attackers = botAI->GetAiObjectContext()->GetValue<GuidVector>("attackers")->Get();
-
-    uint32 elitesAlive = 0;
-    for (ObjectGuid const guid : attackers)
-    {
-        Unit* unit = botAI->GetUnit(guid);
-        if (unit && unit->IsAlive() && unit->GetEntry() == NPC_FLAMEWAKER_ELITE)
-            ++elitesAlive;
-    }
-    bool const firstEliteDown = elitesAlive < MAJORDOMO_ELITE_COUNT;
+    // The moon mark is crowd control: the raid leaves that add alone.
+    ObjectGuid const moonGuid = group->GetTargetIcon(RtiTargetValue::moonIndex);
 
     Unit* best = nullptr;
     uint8 bestPriority = 0;
-    for (ObjectGuid const guid : attackers)
+    for (ObjectGuid const guid : botAI->GetAiObjectContext()->GetValue<GuidVector>("attackers")->Get())
     {
         Unit* unit = botAI->GetUnit(guid);
-        if (!unit || !unit->IsAlive() || !bot->IsValidAttackTarget(unit))
+        if (!unit || !unit->IsAlive() || guid == moonGuid || !bot->IsValidAttackTarget(unit))
             continue;
 
-        uint8 const priority = GetKillPriority(unit->GetEntry(), firstEliteDown);
+        uint8 const priority = GetKillPriority(unit->GetEntry());
         if (!priority)
             continue;
 
@@ -84,7 +73,7 @@ Unit* GetKillOrderMarkTarget(PlayerbotAI* botAI)
 
     // Keep a skull that is still in the top tier, so the raid doesn't split as add health values cross.
     Unit* skull = botAI->GetUnit(group->GetTargetIcon(RtiTargetValue::skullIndex));
-    if (skull && skull->IsAlive() && GetKillPriority(skull->GetEntry(), firstEliteDown) >= bestPriority)
+    if (skull && skull->IsAlive() && GetKillPriority(skull->GetEntry()) >= bestPriority)
         return nullptr;
 
     return best;
@@ -105,39 +94,65 @@ Unit* GetDarkMendingCaster(PlayerbotAI* botAI)
     return nullptr;
 }
 
-bool IsReflectingAttacksFrom(Unit* target, Player* bot)
+static bool CanMagicReflectionReflect(SpellInfo const* spellInfo)
 {
-    if (PlayerbotAI::IsCaster(bot))
-        return target->HasAura(SPELL_MAGIC_REFLECTION);
+    return spellInfo && spellInfo->DmgClass == SPELL_DAMAGE_CLASS_MAGIC &&
+           !spellInfo->HasAttribute(SPELL_ATTR0_IS_ABILITY) && !spellInfo->HasAttribute(SPELL_ATTR1_NO_REFLECTION) &&
+           !spellInfo->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES) && !spellInfo->IsPassive() &&
+           (!spellInfo->IsPositive() || spellInfo->HasEffect(SPELL_EFFECT_DISPEL));
+}
 
-    if (PlayerbotAI::IsMelee(bot))
-        return target->HasAura(SPELL_DAMAGE_REFLECTION);
+bool IsReflectableSpell(SpellInfo const* spellInfo)
+{
+    if (!spellInfo)
+        return false;
 
+    if (CanMagicReflectionReflect(spellInfo))
+        return true;
+
+    // A channel like Arcane Missiles is not reflected itself, but the spells it triggers are.
+    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+    {
+        if (effect.TriggerSpell && CanMagicReflectionReflect(sSpellMgr->GetSpellInfo(effect.TriggerSpell)))
+            return true;
+    }
     return false;
 }
 
-Unit* GetReflectedAttackTarget(Player* bot)
+bool IsDamageShieldHit(SpellInfo const* spellInfo)
 {
-    if (PlayerbotAI::IsCaster(bot))
+    return spellInfo && spellInfo->DmgClass == SPELL_DAMAGE_CLASS_MELEE &&
+           !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY);
+}
+
+bool IsSpellPunishedByShield(SpellInfo const* spellInfo, Unit const* target)
+{
+    if (!target)
+        return false;
+
+    return (target->HasAura(SPELL_MAGIC_REFLECTION) && IsReflectableSpell(spellInfo)) ||
+           (target->HasAura(SPELL_DAMAGE_SHIELD) && IsDamageShieldHit(spellInfo));
+}
+
+int32 GetShieldedCastSlot(Player* bot)
+{
+    for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL, CURRENT_AUTOREPEAT_SPELL })
     {
-        for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL, CURRENT_AUTOREPEAT_SPELL })
-        {
-            Spell* spell = bot->GetCurrentSpell(type);
-            if (!spell || spell->m_spellInfo->IsPositive())
-                continue;
+        Spell* spell = bot->GetCurrentSpell(type);
+        if (!spell)
+            continue;
 
-            Unit* target = spell->m_targets.GetUnitTarget();
-            if (target && target != bot && IsReflectingAttacksFrom(target, bot))
-                return target;
-        }
-        return nullptr;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (target && target != bot && IsSpellPunishedByShield(spell->m_spellInfo, target))
+            return type;
     }
+    return -1;
+}
 
+bool IsSwingingIntoDamageShield(Player* bot)
+{
     Unit* victim = bot->GetVictim();
-    if (victim && IsReflectingAttacksFrom(victim, bot))
-        return victim;
-
-    return nullptr;
+    return victim && bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && victim->HasAura(SPELL_DAMAGE_SHIELD);
 }
 
 bool IsRagnarosEmerged(Unit* ragnaros)

@@ -9,12 +9,13 @@
 #include "NaxxHelpers.h"
 #include "NaxxSpellIds.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "Timer.h"
 #include "Trigger.h"
 
 bool MutatingInjectionMeleeTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "grobbulus");
+    Unit* boss = FindThreatTarget(bot, "grobbulus");
     if (!boss)
         return false;
 
@@ -23,7 +24,7 @@ bool MutatingInjectionMeleeTrigger::IsActive()
 
 bool MutatingInjectionRangedTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "grobbulus");
+    Unit* boss = FindThreatTarget(bot, "grobbulus");
     if (!boss)
         return false;
 
@@ -43,7 +44,7 @@ bool AuraRemovedTrigger::IsActive()
 
 bool MutatingInjectionRemovedTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "grobbulus");
+    Unit* boss = FindThreatTarget(bot, "grobbulus");
     if (!boss)
         return false;
 
@@ -52,7 +53,7 @@ bool MutatingInjectionRemovedTrigger::IsActive()
 
 bool GrobbulusCloudTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "grobbulus");
+    Unit* boss = FindThreatTarget(bot, "grobbulus");
     if (!boss)
         return false;
 
@@ -172,7 +173,7 @@ bool GluthMainTankMortalWoundTrigger::IsActive()
 bool KelthuzadTrigger::IsActive() { return helper.UpdateBossAI(); }
 
 bool AnubrekhanTrigger::IsActive() {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "anub'rekhan");
+    Unit* boss = FindThreatTarget(bot, "anub'rekhan");
     if (!boss)
         return false;
 
@@ -181,7 +182,7 @@ bool AnubrekhanTrigger::IsActive() {
 
 bool FaerlinaTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "grand widow faerlina");
+    Unit* boss = FindThreatTarget(bot, "grand widow faerlina");
     if (!boss)
         return false;
 
@@ -190,7 +191,7 @@ bool FaerlinaTrigger::IsActive()
 
 bool MaexxnaTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "maexxna");
+    Unit* boss = FindThreatTarget(bot, "maexxna");
     if (!boss)
         return false;
 
@@ -306,7 +307,7 @@ bool NaxxFaerlinaBringWorshipperTrigger::IsActive()
 bool NaxxMaexxnaWebWrapTrigger::IsActive()
 {
     // Ranged DPS free the cocooned players.
-    if (!PlayerbotAI::IsRangedDps(bot) || !AI_VALUE2(Unit*, "find target", "maexxna"))
+    if (!PlayerbotAI::IsRangedDps(bot) || !FindThreatTarget(bot, "maexxna"))
         return false;
 
     Unit* victim = bot->GetVictim();
@@ -322,7 +323,7 @@ bool NaxxNothNotTankedTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* noth = AI_VALUE2(Unit*, "find target", "noth the plaguebringer");
+    Unit* noth = FindThreatTarget(bot, "noth the plaguebringer");
     Unit* victim = noth ? noth->GetVictim() : nullptr;
     if (!victim || IsTankPlayer(victim))
         return false;
@@ -358,7 +359,7 @@ bool NaxxGothikNotTankedTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* gothik = AI_VALUE2(Unit*, "find target", "gothik the harvester");
+    Unit* gothik = FindThreatTarget(bot, "gothik the harvester");
     Unit* victim = gothik ? gothik->GetVictim() : nullptr;
     if (!victim || IsTankPlayer(victim))
         return false;
@@ -374,7 +375,7 @@ bool NaxxPatchwerkSoakerTrigger::IsActive()
     if (!IsHatefulStrikeSoaker(bot))
         return false;
 
-    Unit* patchwerk = AI_VALUE2(Unit*, "find target", "patchwerk");
+    Unit* patchwerk = FindThreatTarget(bot, "patchwerk");
     return patchwerk && (bot->GetVictim() != patchwerk || !bot->IsWithinMeleeRange(patchwerk));
 }
 
@@ -384,7 +385,7 @@ bool NaxxPatchwerkMeleeTrigger::IsActive()
     if (!PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* patchwerk = AI_VALUE2(Unit*, "find target", "patchwerk");
+    Unit* patchwerk = FindThreatTarget(bot, "patchwerk");
     return patchwerk && bot->GetVictim() == patchwerk;
 }
 
@@ -394,7 +395,7 @@ bool NaxxThaneMeteorStackTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot) || helper.IsAttracter(bot))
         return false;
 
-    Unit* thane = AI_VALUE2(Unit*, "find target", "thane korth'azz");
+    Unit* thane = FindThreatTarget(bot, "thane korth'azz");
     if (!thane || !thane->IsAlive())
         return false;
 
@@ -413,7 +414,7 @@ bool NaxxChainsMarkTrigger::IsActive()
 {
     // 25-player: Kel'Thuzad mind-controls three raiders; guides crowd-control them instead of killing them.
     if (!bot->IsInCombat() || !EncounterHelpers::IsMechanicTrackerBot(bot, MAP_NAXXRAMAS) ||
-        !AI_VALUE2(Unit*, "find target", "kel'thuzad"))
+        !FindThreatTarget(bot, "kel'thuzad"))
         return false;
 
     return GetChainsCcTarget(botAI) != nullptr;

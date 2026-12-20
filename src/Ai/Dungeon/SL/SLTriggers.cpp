@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "SLShared.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace SLShared;
@@ -17,14 +18,14 @@ using namespace SLShared;
 bool VorpilIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, SL_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "grandmaster vorpil");
+            FindThreatTarget(bot, "grandmaster vorpil");
 }
 
 // Murmur
 
 bool MurmurSonicBoomTrigger::IsActive()
 {
-    Unit* murmur = AI_VALUE2(Unit*, "find target", "murmur");
+    Unit* murmur = FindThreatTarget(bot, "murmur");
     if (!IsCastingSonicBoom(murmur))
         return false;
 

@@ -9,6 +9,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "SLShared.h"
+#include "ThreatHelpers.h"
 
 using namespace DungeonHelpers;
 using namespace EncounterHelpers;
@@ -25,7 +26,7 @@ bool VorpilMarkVoidTravelerAction::Execute(Event /*event*/)
 
 bool MurmurAvoidSonicBoomAction::Execute(Event /*event*/)
 {
-    Unit* murmur = AI_VALUE2(Unit*, "find target", "murmur");
+    Unit* murmur = FindThreatTarget(bot, "murmur");
     if (!murmur)
         return false;
 

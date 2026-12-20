@@ -7,8 +7,8 @@
 #ifndef PLAYERBOTS_AQ40ACTIONCONTEXT_H
 #define PLAYERBOTS_AQ40ACTIONCONTEXT_H
 
-#include "Action.h"
 #include "Aq40Actions.h"
+#include "Aq40Helpers.h"
 #include "NamedObjectContext.h"
 
 class RaidAq40ActionContext : public NamedObjectContext<Action>
@@ -16,77 +16,424 @@ class RaidAq40ActionContext : public NamedObjectContext<Action>
 public:
     RaidAq40ActionContext()
     {
-        creators["aq40 assign class roles"] = &RaidAq40ActionContext::assign_class_roles;
-        creators["aq40 twin emperors announce class roles"] =
-            &RaidAq40ActionContext::twin_emperors_announce_class_roles;
-        creators["aq40 control mind controlled"] = &RaidAq40ActionContext::control_mind_controlled;
-        creators["aq40 defender avoid explode"] = &RaidAq40ActionContext::defender_avoid_explode;
-        creators["aq40 defender plague spread"] = &RaidAq40ActionContext::defender_plague_spread;
-        creators["aq40 avoid thunderclap"] = &RaidAq40ActionContext::avoid_thunderclap;
-        creators["aq40 burn obsidian mana"] = &RaidAq40ActionContext::burn_obsidian_mana;
-        creators["aq40 kri avoid poison cloud"] = &RaidAq40ActionContext::kri_avoid_poison_cloud;
-        creators["aq40 sartura avoid whirlwind"] = &RaidAq40ActionContext::sartura_avoid_whirlwind;
-        creators["aq40 sartura stun"] = &RaidAq40ActionContext::sartura_stun;
-        creators["aq40 huhuran shed threat"] = &RaidAq40ActionContext::huhuran_shed_threat;
-        creators["aq40 viscidus avoid poison shock"] = &RaidAq40ActionContext::viscidus_avoid_poison_shock;
-        creators["aq40 twin emperors tank station"] = &RaidAq40ActionContext::twin_emperors_tank_station;
-        creators["aq40 twin emperors healer avoid blizzard"] =
-            &RaidAq40ActionContext::twin_emperors_healer_avoid_blizzard;
-        creators["aq40 fankriss taunt"] = &RaidAq40ActionContext::fankriss_taunt;
-        creators["aq40 viscidus frost spell"] = &RaidAq40ActionContext::viscidus_frost_spell;
-        creators["aq40 viscidus avoid toxic slime"] = &RaidAq40ActionContext::viscidus_avoid_toxic_slime;
-        creators["aq40 warlock tank attack veklor"] = &RaidAq40ActionContext::warlock_tank_attack_veklor;
-        creators["aq40 twin emperors avoid exploding bug"] = &RaidAq40ActionContext::twin_emperors_avoid_exploding_bug;
-        creators["aq40 ouro avoid sand blast"] = &RaidAq40ActionContext::ouro_avoid_sand_blast;
-        creators["aq40 ouro avoid dirt mound"] = &RaidAq40ActionContext::ouro_avoid_dirt_mound;
-        creators["aq40 cthun avoid dark glare"] = &RaidAq40ActionContext::cthun_avoid_dark_glare;
-        creators["aq40 cthun leave stomach"] = &RaidAq40ActionContext::cthun_leave_stomach;
+        // General
+        creators["aq40 reset encounter states"] = &RaidAq40ActionContext::aq40_reset_encounter_states;
+        creators["aq40 track encounter"] = &RaidAq40ActionContext::aq40_track_encounter;
+        creators["aq40 assign add tanks"] = &RaidAq40ActionContext::aq40_assign_add_tanks;
+        creators["aq40 drop to ground"] = &RaidAq40ActionContext::aq40_drop_to_ground;
+        creators["aq40 tank taunt assigned target"] = &RaidAq40ActionContext::aq40_tank_taunt_assigned_target;
+        creators["aq40 stop attacking without assigned target"] =
+            &RaidAq40ActionContext::aq40_stop_attacking_without_assigned_target;
+        creators["aq40 ranged move into boss range"] = &RaidAq40ActionContext::aq40_ranged_move_into_boss_range;
+
+        // Trash
+        creators["aq40 control mind controlled"] = &RaidAq40ActionContext::aq40_control_mind_controlled;
+        creators["aq40 defender avoid explode"] = &RaidAq40ActionContext::aq40_defender_avoid_explode;
+        creators["aq40 defender plague spread"] = &RaidAq40ActionContext::aq40_defender_plague_spread;
+        creators["aq40 avoid thunderclap"] = &RaidAq40ActionContext::aq40_avoid_thunderclap;
+        creators["aq40 burn obsidian mana"] = &RaidAq40ActionContext::aq40_burn_obsidian_mana;
+
+        // The Prophet Skeram
+        creators["the prophet skeram assign platforms"] = &RaidAq40ActionContext::the_prophet_skeram_assign_platforms;
+        creators["the prophet skeram crowd control mind controlled"] =
+            &RaidAq40ActionContext::the_prophet_skeram_crowd_control_mind_controlled;
+        creators["the prophet skeram move to assigned platform"] =
+            &RaidAq40ActionContext::the_prophet_skeram_move_to_assigned_platform;
+        creators["the prophet skeram assign dps priority"] =
+            &RaidAq40ActionContext::the_prophet_skeram_assign_dps_priority;
+
+        // Bug Trio
+        creators["bug trio move away from poison cloud"] = &RaidAq40ActionContext::bug_trio_move_away_from_poison_cloud;
+        creators["bug trio tanks separate bosses"] = &RaidAq40ActionContext::bug_trio_tanks_separate_bosses;
+        creators["bug trio assign dps priority"] = &RaidAq40ActionContext::bug_trio_assign_dps_priority;
+
+        // Battleguard Sartura
+        creators["battleguard sartura move away from whirlwind"] =
+            &RaidAq40ActionContext::battleguard_sartura_move_away_from_whirlwind;
+        creators["battleguard sartura assign dps priority"] =
+            &RaidAq40ActionContext::battleguard_sartura_assign_dps_priority;
+        creators["battleguard sartura mark kill target"] = &RaidAq40ActionContext::battleguard_sartura_mark_kill_target;
+
+        // Fankriss the Unyielding
+        creators["fankriss the unyielding swap tanks"] = &RaidAq40ActionContext::fankriss_the_unyielding_swap_tanks;
+        creators["fankriss the unyielding mark kill target"] =
+            &RaidAq40ActionContext::fankriss_the_unyielding_mark_kill_target;
+        creators["fankriss the unyielding main tank attack boss"] =
+            &RaidAq40ActionContext::fankriss_the_unyielding_main_tank_attack_boss;
+        creators["fankriss the unyielding tanks pick up spawns"] =
+            &RaidAq40ActionContext::fankriss_the_unyielding_tanks_pick_up_spawns;
+
+        // Viscidus
+        creators["viscidus escape toxin clouds"] = &RaidAq40ActionContext::viscidus_escape_toxin_clouds;
+        creators["viscidus cast frost spells"] = &RaidAq40ActionContext::viscidus_cast_frost_spells;
+        creators["viscidus melee shatter"] = &RaidAq40ActionContext::viscidus_melee_shatter;
+        creators["viscidus tank drag clear of toxin"] = &RaidAq40ActionContext::viscidus_tank_drag_clear_of_toxin;
+        creators["viscidus melee move around toxin"] = &RaidAq40ActionContext::viscidus_melee_move_around_toxin;
+        creators["viscidus position ranged on ring"] = &RaidAq40ActionContext::viscidus_position_ranged_on_ring;
+        creators["viscidus assign dps priority"] = &RaidAq40ActionContext::viscidus_assign_dps_priority;
+        creators["viscidus apply frost oil"] = &RaidAq40ActionContext::viscidus_apply_frost_oil;
+        creators["viscidus drop cleansing totem"] = &RaidAq40ActionContext::viscidus_drop_cleansing_totem;
+
+        // Princess Huhuran
+        creators["princess huhuran assign poison bolt soakers"] =
+            &RaidAq40ActionContext::princess_huhuran_assign_poison_bolt_soakers;
+        creators["princess huhuran swap tanks"] = &RaidAq40ActionContext::princess_huhuran_swap_tanks;
+        creators["princess huhuran soakers stand near boss"] =
+            &RaidAq40ActionContext::princess_huhuran_soakers_stand_near_boss;
+        creators["princess huhuran spread ranged and healers"] =
+            &RaidAq40ActionContext::princess_huhuran_spread_ranged_and_healers;
+        creators["princess huhuran tranquilizing shot"] = &RaidAq40ActionContext::princess_huhuran_tranquilizing_shot;
+        creators["princess huhuran cure wyvern sting"] = &RaidAq40ActionContext::princess_huhuran_cure_wyvern_sting;
+        creators["princess huhuran assign dps priority"] = &RaidAq40ActionContext::princess_huhuran_assign_dps_priority;
+
+        // Twin Emperors
+        creators["twin emperors warlock move to start spot"] =
+            &RaidAq40ActionContext::twin_emperors_warlock_move_to_start_spot;
+        creators["twin emperors assign tanks and sides"] = &RaidAq40ActionContext::twin_emperors_assign_tanks_and_sides;
+        creators["twin emperors move away from exploding bug"] =
+            &RaidAq40ActionContext::twin_emperors_move_away_from_exploding_bug;
+        creators["twin emperors escape blizzard"] = &RaidAq40ActionContext::twin_emperors_escape_blizzard;
+        creators["twin emperors move away from vek'lor"] = &RaidAq40ActionContext::twin_emperors_move_away_from_vek_lor;
+        creators["twin emperors clear vek'nilash landing spot"] =
+            &RaidAq40ActionContext::twin_emperors_clear_vek_nilash_landing_spot;
+        creators["twin emperors lead emperor to platform"] =
+            &RaidAq40ActionContext::twin_emperors_lead_emperor_to_platform;
+        creators["twin emperors drop emperor threat"] = &RaidAq40ActionContext::twin_emperors_drop_emperor_threat;
+        creators["emperor vek'nilash tank use defensive cooldown"] =
+            &RaidAq40ActionContext::emperor_vek_nilash_tank_use_defensive_cooldown;
+        creators["emperor vek'lor warlock voidwalker sacrifice"] =
+            &RaidAq40ActionContext::emperor_vek_lor_warlock_voidwalker_sacrifice;
+        creators["emperor vek'lor waiting tank taunt boss"] =
+            &RaidAq40ActionContext::emperor_vek_lor_waiting_tank_taunt_boss;
+        creators["twin emperors tanks position emperors"] =
+            &RaidAq40ActionContext::twin_emperors_tanks_position_emperors;
+        creators["emperor vek'lor warlock tank keep range"] =
+            &RaidAq40ActionContext::emperor_vek_lor_warlock_tank_keep_range;
+        creators["twin emperors melee leave landing spots"] =
+            &RaidAq40ActionContext::twin_emperors_melee_leave_landing_spots;
+        creators["twin emperors dps move to assigned emperor"] =
+            &RaidAq40ActionContext::twin_emperors_dps_move_to_assigned_emperor;
+        creators["twin emperors healers position between tank and warlock"] =
+            &RaidAq40ActionContext::twin_emperors_healers_position_between_tank_and_warlock;
+        creators["twin emperors heal emperor targets"] = &RaidAq40ActionContext::twin_emperors_heal_emperor_targets;
+        creators["twin emperors warlock set pet passive"] =
+            &RaidAq40ActionContext::twin_emperors_warlock_set_pet_passive;
+        creators["twin emperors warlock prepare for vek'lor"] =
+            &RaidAq40ActionContext::twin_emperors_warlock_prepare_for_vek_lor;
+        creators["emperor vek'lor warlock tank cast searing pain"] =
+            &RaidAq40ActionContext::emperor_vek_lor_warlock_tank_cast_searing_pain;
+        creators["emperor vek'lor tank demoralizing shout"] =
+            &RaidAq40ActionContext::emperor_vek_lor_tank_demoralizing_shout;
+        creators["twin emperors assign dps priority"] = &RaidAq40ActionContext::twin_emperors_assign_dps_priority;
+
+        // Ouro
+        creators["ouro move out of frontal cone"] = &RaidAq40ActionContext::ouro_move_out_of_frontal_cone;
+        creators["ouro avoid dirt mound"] = &RaidAq40ActionContext::ouro_avoid_dirt_mound;
+        creators["ouro accept new main tank"] = &RaidAq40ActionContext::ouro_accept_new_main_tank;
+        creators["ouro assign dps priority"] = &RaidAq40ActionContext::ouro_assign_dps_priority;
+
+        // C'Thun
+        creators["c'thun puller move to pull spot"] = &RaidAq40ActionContext::c_thun_puller_move_to_pull_spot;
+        creators["c'thun trail puller"] = &RaidAq40ActionContext::c_thun_trail_puller;
+        creators["eye of c'thun track dark glare"] = &RaidAq40ActionContext::eye_of_c_thun_track_dark_glare;
+        creators["c'thun assign spots"] = &RaidAq40ActionContext::c_thun_assign_spots;
+        creators["c'thun assign tentacle killers"] = &RaidAq40ActionContext::c_thun_assign_tentacle_killers;
+        creators["c'thun assign giant claw tanks"] = &RaidAq40ActionContext::c_thun_assign_giant_claw_tanks;
+        creators["c'thun send spit-out trigger"] = &RaidAq40ActionContext::c_thun_send_spit_out_trigger;
+        creators["c'thun exit stomach"] = &RaidAq40ActionContext::c_thun_exit_stomach;
+        creators["eye of c'thun dodge dark glare"] = &RaidAq40ActionContext::eye_of_c_thun_dodge_dark_glare;
+        creators["eye of c'thun puller hold pull spot"] = &RaidAq40ActionContext::eye_of_c_thun_puller_hold_pull_spot;
+        creators["eye of c'thun move to assigned spot"] = &RaidAq40ActionContext::eye_of_c_thun_move_to_assigned_spot;
+        creators["c'thun move to stack"] = &RaidAq40ActionContext::c_thun_move_to_stack;
+        creators["c'thun melee move into burn range"] = &RaidAq40ActionContext::c_thun_melee_move_into_burn_range;
+        creators["c'thun melee hold until in burn range"] =
+            &RaidAq40ActionContext::c_thun_melee_hold_until_in_burn_range;
+        creators["c'thun healers damage c'thun"] = &RaidAq40ActionContext::c_thun_healers_damage_c_thun;
+        creators["c'thun healers damage flesh tentacles"] =
+            &RaidAq40ActionContext::c_thun_healers_damage_flesh_tentacles;
+        creators["c'thun assign dps priority"] = &RaidAq40ActionContext::c_thun_assign_dps_priority;
     }
 
 private:
-    static Action* assign_class_roles(PlayerbotAI* botAI) { return new Aq40AssignClassRolesAction(botAI); }
-    static Action* twin_emperors_announce_class_roles(PlayerbotAI* botAI)
+    static Action* aq40_reset_encounter_states(PlayerbotAI* botAI) { return new Aq40ResetEncounterStatesAction(botAI); }
+    static Action* aq40_track_encounter(PlayerbotAI* botAI) { return new Aq40TrackEncounterAction(botAI); }
+    static Action* aq40_assign_add_tanks(PlayerbotAI* botAI) { return new Aq40AssignAddTanksAction(botAI); }
+    static Action* aq40_drop_to_ground(PlayerbotAI* botAI) { return new Aq40DropToGroundAction(botAI); }
+    static Action* aq40_tank_taunt_assigned_target(PlayerbotAI* botAI)
     {
-        return new Aq40TwinEmperorsAnnounceClassRolesAction(botAI);
+        return new Aq40TankTauntAssignedTargetAction(botAI);
     }
-    static Action* control_mind_controlled(PlayerbotAI* botAI) { return new Aq40ControlMindControlledAction(botAI); }
-    static Action* defender_avoid_explode(PlayerbotAI* botAI) { return new Aq40DefenderAvoidExplodeAction(botAI); }
-    static Action* defender_plague_spread(PlayerbotAI* botAI) { return new Aq40DefenderPlagueSpreadAction(botAI); }
-    static Action* avoid_thunderclap(PlayerbotAI* botAI) { return new Aq40AvoidThunderclapAction(botAI); }
-    static Action* burn_obsidian_mana(PlayerbotAI* botAI) { return new Aq40BurnObsidianManaAction(botAI); }
-    static Action* kri_avoid_poison_cloud(PlayerbotAI* botAI) { return new Aq40KriAvoidPoisonCloudAction(botAI); }
-    static Action* sartura_avoid_whirlwind(PlayerbotAI* botAI) { return new Aq40SarturaAvoidWhirlwindAction(botAI); }
-    static Action* fankriss_taunt(PlayerbotAI* botAI) { return new Aq40FankrissTauntAction(botAI); }
-    static Action* viscidus_frost_spell(PlayerbotAI* botAI) { return new Aq40ViscidusFrostSpellAction(botAI); }
-    static Action* viscidus_avoid_toxic_slime(PlayerbotAI* botAI)
+    static Action* aq40_stop_attacking_without_assigned_target(PlayerbotAI* botAI)
     {
-        return new Aq40ViscidusAvoidToxicSlimeAction(botAI);
+        return new Aq40StopAttackingAction(botAI, "aq40 stop attacking without assigned target");
     }
-    static Action* warlock_tank_attack_veklor(PlayerbotAI* botAI)
+    static Action* aq40_ranged_move_into_boss_range(PlayerbotAI* botAI)
     {
-        return new Aq40WarlockTankAttackVeklorAction(botAI);
+        return new Aq40RangedMoveIntoBossRangeAction(botAI);
     }
-    static Action* twin_emperors_avoid_exploding_bug(PlayerbotAI* botAI)
+    static Action* aq40_control_mind_controlled(PlayerbotAI* botAI)
     {
-        return new Aq40TwinEmperorsAvoidExplodingBugAction(botAI);
+        return new Aq40ControlMindControlledAction(botAI);
     }
-    static Action* ouro_avoid_sand_blast(PlayerbotAI* botAI) { return new Aq40OuroAvoidSandBlastAction(botAI); }
-    static Action* ouro_avoid_dirt_mound(PlayerbotAI* botAI) { return new Aq40OuroAvoidDirtMoundAction(botAI); }
-    static Action* cthun_avoid_dark_glare(PlayerbotAI* botAI) { return new Aq40CthunAvoidDarkGlareAction(botAI); }
-    static Action* cthun_leave_stomach(PlayerbotAI* botAI) { return new Aq40CthunLeaveStomachAction(botAI); }
-    static Action* sartura_stun(PlayerbotAI* botAI) { return new Aq40SarturaStunAction(botAI); }
-    static Action* huhuran_shed_threat(PlayerbotAI* botAI) { return new Aq40HuhuranShedThreatAction(botAI); }
-    static Action* viscidus_avoid_poison_shock(PlayerbotAI* botAI)
+    static Action* aq40_defender_avoid_explode(PlayerbotAI* botAI) { return new Aq40DefenderAvoidExplodeAction(botAI); }
+    static Action* aq40_defender_plague_spread(PlayerbotAI* botAI) { return new Aq40DefenderPlagueSpreadAction(botAI); }
+    static Action* aq40_avoid_thunderclap(PlayerbotAI* botAI) { return new Aq40AvoidThunderclapAction(botAI); }
+    static Action* aq40_burn_obsidian_mana(PlayerbotAI* botAI) { return new Aq40BurnObsidianManaAction(botAI); }
+    static Action* the_prophet_skeram_assign_platforms(PlayerbotAI* botAI)
     {
-        return new Aq40ViscidusAvoidPoisonShockAction(botAI);
+        return new TheProphetSkeramAssignPlatformsAction(botAI);
     }
-    static Action* twin_emperors_tank_station(PlayerbotAI* botAI)
+    static Action* the_prophet_skeram_crowd_control_mind_controlled(PlayerbotAI* botAI)
     {
-        return new Aq40TwinEmperorsTankStationAction(botAI);
+        return new TheProphetSkeramCrowdControlMindControlledAction(botAI);
     }
-    static Action* twin_emperors_healer_avoid_blizzard(PlayerbotAI* botAI)
+    static Action* the_prophet_skeram_move_to_assigned_platform(PlayerbotAI* botAI)
     {
-        return new Aq40TwinEmperorsHealerAvoidBlizzardAction(botAI);
+        return new TheProphetSkeramMoveToAssignedPlatformAction(botAI);
+    }
+    static Action* the_prophet_skeram_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "the prophet skeram assign dps priority");
+    }
+    static Action* bug_trio_move_away_from_poison_cloud(PlayerbotAI* botAI)
+    {
+        return new BugTrioMoveAwayFromPoisonCloudAction(botAI);
+    }
+    static Action* bug_trio_tanks_separate_bosses(PlayerbotAI* botAI)
+    {
+        return new BugTrioTanksSeparateBossesAction(botAI);
+    }
+    static Action* bug_trio_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "bug trio assign dps priority");
+    }
+    static Action* battleguard_sartura_move_away_from_whirlwind(PlayerbotAI* botAI)
+    {
+        return new BattleguardSarturaMoveAwayFromWhirlwindAction(botAI);
+    }
+    static Action* battleguard_sartura_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "battleguard sartura assign dps priority");
+    }
+    static Action* battleguard_sartura_mark_kill_target(PlayerbotAI* botAI)
+    {
+        return new BattleguardSarturaMarkKillTargetAction(botAI);
+    }
+    static Action* fankriss_the_unyielding_swap_tanks(PlayerbotAI* botAI)
+    {
+        return new FankrissTheUnyieldingSwapTanksAction(botAI);
+    }
+    static Action* fankriss_the_unyielding_mark_kill_target(PlayerbotAI* botAI)
+    {
+        return new FankrissTheUnyieldingMarkKillTargetAction(botAI);
+    }
+    static Action* fankriss_the_unyielding_main_tank_attack_boss(PlayerbotAI* botAI)
+    {
+        return new FankrissTheUnyieldingMainTankAttackBossAction(botAI);
+    }
+    static Action* fankriss_the_unyielding_tanks_pick_up_spawns(PlayerbotAI* botAI)
+    {
+        return new FankrissTheUnyieldingTanksPickUpSpawnsAction(botAI);
+    }
+    static Action* viscidus_escape_toxin_clouds(PlayerbotAI* botAI)
+    {
+        return new ViscidusEscapeToxinCloudsAction(botAI);
+    }
+    static Action* viscidus_cast_frost_spells(PlayerbotAI* botAI) { return new ViscidusCastFrostSpellsAction(botAI); }
+    static Action* viscidus_melee_shatter(PlayerbotAI* botAI) { return new ViscidusMeleeShatterAction(botAI); }
+    static Action* viscidus_tank_drag_clear_of_toxin(PlayerbotAI* botAI)
+    {
+        return new ViscidusTankDragClearOfToxinAction(botAI);
+    }
+    static Action* viscidus_melee_move_around_toxin(PlayerbotAI* botAI)
+    {
+        return new ViscidusMeleeMoveAroundToxinAction(botAI);
+    }
+    static Action* viscidus_position_ranged_on_ring(PlayerbotAI* botAI)
+    {
+        return new ViscidusPositionRangedOnRingAction(botAI);
+    }
+    static Action* viscidus_drop_cleansing_totem(PlayerbotAI* botAI)
+    {
+        return new ViscidusDropCleansingTotemAction(botAI);
+    }
+    static Action* viscidus_apply_frost_oil(PlayerbotAI* botAI) { return new ViscidusApplyFrostOilAction(botAI); }
+    static Action* viscidus_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "viscidus assign dps priority");
+    }
+    static Action* princess_huhuran_assign_poison_bolt_soakers(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranAssignPoisonBoltSoakersAction(botAI);
+    }
+    static Action* princess_huhuran_swap_tanks(PlayerbotAI* botAI) { return new PrincessHuhuranSwapTanksAction(botAI); }
+    static Action* princess_huhuran_soakers_stand_near_boss(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranSoakersStandNearBossAction(botAI);
+    }
+    static Action* princess_huhuran_spread_ranged_and_healers(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranSpreadRangedAndHealersAction(botAI);
+    }
+    static Action* princess_huhuran_tranquilizing_shot(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranTranquilizingShotAction(botAI);
+    }
+    static Action* princess_huhuran_cure_wyvern_sting(PlayerbotAI* botAI)
+    {
+        return new PrincessHuhuranCureWyvernStingAction(botAI);
+    }
+    static Action* princess_huhuran_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "princess huhuran assign dps priority");
+    }
+    static Action* twin_emperors_warlock_move_to_start_spot(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsWarlockMoveToStartSpotAction(botAI);
+    }
+    static Action* twin_emperors_assign_tanks_and_sides(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsAssignTanksAndSidesAction(botAI);
+    }
+    static Action* twin_emperors_move_away_from_exploding_bug(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsMoveAwayFromExplodingBugAction(botAI);
+    }
+    static Action* twin_emperors_escape_blizzard(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsEscapeBlizzardAction(botAI);
+    }
+    static Action* twin_emperors_move_away_from_vek_lor(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsMoveAwayFromVeklorAction(botAI);
+    }
+    static Action* twin_emperors_clear_vek_nilash_landing_spot(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsClearVeknilashLandingSpotAction(botAI);
+    }
+    static Action* twin_emperors_lead_emperor_to_platform(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsLeadEmperorToPlatformAction(botAI);
+    }
+    static Action* twin_emperors_drop_emperor_threat(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsDropEmperorThreatAction(botAI);
+    }
+    static Action* emperor_vek_nilash_tank_use_defensive_cooldown(PlayerbotAI* botAI)
+    {
+        return new EmperorVeknilashTankUseDefensiveCooldownAction(botAI);
+    }
+    static Action* emperor_vek_lor_warlock_voidwalker_sacrifice(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorWarlockVoidwalkerSacrificeAction(botAI);
+    }
+    static Action* emperor_vek_lor_waiting_tank_taunt_boss(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorWaitingTankTauntBossAction(botAI);
+    }
+    static Action* twin_emperors_tanks_position_emperors(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsTanksPositionEmperorsAction(botAI);
+    }
+    static Action* emperor_vek_lor_warlock_tank_keep_range(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorWarlockTankKeepRangeAction(botAI);
+    }
+    static Action* twin_emperors_melee_leave_landing_spots(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsMeleeLeaveLandingSpotsAction(botAI);
+    }
+    static Action* twin_emperors_dps_move_to_assigned_emperor(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsDpsMoveToAssignedEmperorAction(botAI);
+    }
+    static Action* twin_emperors_healers_position_between_tank_and_warlock(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsHealersPositionBetweenTankAndWarlockAction(botAI);
+    }
+    static Action* twin_emperors_heal_emperor_targets(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsHealEmperorTargetsAction(botAI);
+    }
+    static Action* twin_emperors_warlock_set_pet_passive(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsWarlockSetPetPassiveAction(botAI);
+    }
+    static Action* twin_emperors_warlock_prepare_for_vek_lor(PlayerbotAI* botAI)
+    {
+        return new TwinEmperorsWarlockPrepareForVeklorAction(botAI);
+    }
+    static Action* emperor_vek_lor_warlock_tank_cast_searing_pain(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorWarlockTankCastSearingPainAction(botAI);
+    }
+    static Action* emperor_vek_lor_tank_demoralizing_shout(PlayerbotAI* botAI)
+    {
+        return new EmperorVeklorTankDemoralizingShoutAction(botAI);
+    }
+    static Action* twin_emperors_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "twin emperors assign dps priority");
+    }
+    static Action* ouro_move_out_of_frontal_cone(PlayerbotAI* botAI)
+    {
+        return new OuroMoveOutOfFrontalConeAction(botAI);
+    }
+    static Action* ouro_avoid_dirt_mound(PlayerbotAI* botAI) { return new OuroAvoidDirtMoundAction(botAI); }
+    static Action* ouro_accept_new_main_tank(PlayerbotAI* botAI) { return new OuroAcceptNewMainTankAction(botAI); }
+    static Action* ouro_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "ouro assign dps priority");
+    }
+    static Action* c_thun_puller_move_to_pull_spot(PlayerbotAI* botAI)
+    {
+        return new CthunPullerMoveToPullSpotAction(botAI);
+    }
+    static Action* c_thun_trail_puller(PlayerbotAI* botAI) { return new CthunTrailPullerAction(botAI); }
+    static Action* eye_of_c_thun_track_dark_glare(PlayerbotAI* botAI)
+    {
+        return new EyeOfCthunTrackDarkGlareAction(botAI);
+    }
+    static Action* c_thun_assign_spots(PlayerbotAI* botAI) { return new CthunAssignSpotsAction(botAI); }
+    static Action* c_thun_assign_tentacle_killers(PlayerbotAI* botAI)
+    {
+        return new CthunAssignTentacleKillersAction(botAI);
+    }
+    static Action* c_thun_assign_giant_claw_tanks(PlayerbotAI* botAI)
+    {
+        return new CthunAssignGiantClawTanksAction(botAI);
+    }
+    static Action* c_thun_send_spit_out_trigger(PlayerbotAI* botAI) { return new CthunSendSpitOutTriggerAction(botAI); }
+    static Action* c_thun_exit_stomach(PlayerbotAI* botAI) { return new CthunExitStomachAction(botAI); }
+    static Action* eye_of_c_thun_dodge_dark_glare(PlayerbotAI* botAI)
+    {
+        return new EyeOfCthunDodgeDarkGlareAction(botAI);
+    }
+    static Action* eye_of_c_thun_puller_hold_pull_spot(PlayerbotAI* botAI)
+    {
+        return new EyeOfCthunPullerHoldPullSpotAction(botAI);
+    }
+    static Action* eye_of_c_thun_move_to_assigned_spot(PlayerbotAI* botAI)
+    {
+        return new EyeOfCthunMoveToAssignedSpotAction(botAI);
+    }
+    static Action* c_thun_move_to_stack(PlayerbotAI* botAI) { return new CthunMoveToStackAction(botAI); }
+    static Action* c_thun_melee_move_into_burn_range(PlayerbotAI* botAI)
+    {
+        return new CthunMeleeMoveIntoBurnRangeAction(botAI);
+    }
+    static Action* c_thun_melee_hold_until_in_burn_range(PlayerbotAI* botAI)
+    {
+        return new Aq40StopAttackingAction(botAI, "c'thun melee hold until in burn range");
+    }
+    static Action* c_thun_healers_damage_c_thun(PlayerbotAI* botAI) { return new CthunHealersDamageCthunAction(botAI); }
+    static Action* c_thun_healers_damage_flesh_tentacles(PlayerbotAI* botAI)
+    {
+        return new CthunHealersDamageFleshTentaclesAction(botAI);
+    }
+    static Action* c_thun_assign_dps_priority(PlayerbotAI* botAI)
+    {
+        return new Aq40AttackAssignedTargetAction(botAI, "c'thun assign dps priority");
     }
 };
 

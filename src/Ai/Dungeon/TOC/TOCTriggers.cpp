@@ -9,6 +9,7 @@
 #include "AiObjectContext.h"
 #include "DungeonHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 bool ToCLanceTrigger::IsActive()
 {
@@ -82,16 +83,12 @@ bool ToCMountNearTrigger::IsActive()
 
 bool ToCEadricTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "eadric the pure");
-    if (!boss)
-        return false;
-
-    return true;
+    return FindThreatTarget(bot, "eadric the pure");
 }
 
 bool ToCGhoulExplodeTrigger::IsActive()
 {
-    if (!AI_VALUE2(Unit*, "find target", "the black knight"))
+    if (!FindThreatTarget(bot, "the black knight"))
         return false;
 
     return DungeonHelpers::FindNearbyCaster(botAI, {SPELL_GHOUL_EXPLODE_N, SPELL_GHOUL_EXPLODE_H},

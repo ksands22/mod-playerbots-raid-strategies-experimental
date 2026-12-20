@@ -8,6 +8,7 @@
 #include "BRSActions.h"
 #include "BRSShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BRSShared;
 
@@ -21,7 +22,7 @@ float RendWhirlwindMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<RendAvoidWhirlwindAction*>(action))
         return 1.0f;
 
-    Unit* rend = AI_VALUE2(Unit*, "find target", "warchief rend blackhand");
+    Unit* rend = FindThreatTarget(bot, "warchief rend blackhand");
     if (!rend || !rend->HasAura(SPELL_REND_WHIRLWIND))
         return 1.0f;
 

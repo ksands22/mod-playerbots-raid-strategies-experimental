@@ -9,6 +9,7 @@
 #include "MCHelpers.h"
 #include "SharedDefines.h"
 #include "SpellAuras.h"
+#include "ThreatHelpers.h"
 #include "Timer.h"
 
 using namespace EncounterHelpers;
@@ -22,7 +23,7 @@ bool McLivingBombDebuffTrigger::IsActive()
 
 bool McBaronGeddonInfernoTrigger::IsActive()
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "baron geddon"))
+    if (Unit* boss = FindThreatTarget(bot, "baron geddon"))
         return boss->HasAura(SPELL_INFERNO);
     return false;
 }
@@ -35,7 +36,7 @@ bool McShazzrahRangedTrigger::IsActive()
     if (!PlayerbotAI::IsRanged(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "shazzrah");
+    Unit* boss = FindThreatTarget(bot, "shazzrah");
     return boss && bot->GetDistance2d(boss) < ARCANE_EXPLOSION_DISTANCE;
 }
 
@@ -51,7 +52,7 @@ bool McGolemaggMagmaSplashTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "golemagg the incinerator");
+    Unit* boss = FindThreatTarget(bot, "golemagg the incinerator");
     if (!boss)
         return false;
 
@@ -72,27 +73,27 @@ bool McGolemaggMagmaSplashTrigger::IsActive()
 bool McGolemaggMarkBossTrigger::IsActive()
 {
     // any tank may mark the boss
-    return PlayerbotAI::IsTank(bot) && AI_VALUE2(Unit*, "find target", "golemagg the incinerator");
+    return PlayerbotAI::IsTank(bot) && FindThreatTarget(bot, "golemagg the incinerator");
 }
 
 bool McGolemaggIsMainTankTrigger::IsActive()
 {
-    return PlayerbotAI::IsMainTank(bot) && AI_VALUE2(Unit*, "find target", "golemagg the incinerator");
+    return PlayerbotAI::IsMainTank(bot) && FindThreatTarget(bot, "golemagg the incinerator");
 }
 
 bool McGolemaggIsAssistTankTrigger::IsActive()
 {
-    return PlayerbotAI::IsAssistTank(bot) && AI_VALUE2(Unit*, "find target", "golemagg the incinerator");
+    return PlayerbotAI::IsAssistTank(bot) && FindThreatTarget(bot, "golemagg the incinerator");
 }
 
 bool McGolemaggIsHealerTrigger::IsActive()
 {
-    return PlayerbotAI::IsHeal(bot) && AI_VALUE2(Unit*, "find target", "golemagg the incinerator");
+    return PlayerbotAI::IsHeal(bot) && FindThreatTarget(bot, "golemagg the incinerator");
 }
 
 bool McCoreHoundMarkTrigger::IsActive()
 {
-    return PlayerbotAI::IsMainTank(bot) && AI_VALUE2(Unit*, "find target", "core hound");
+    return PlayerbotAI::IsMainTank(bot) && FindThreatTarget(bot, "core hound");
 }
 
 bool McKillOrderMarkTrigger::IsActive()
@@ -104,15 +105,15 @@ bool McKillOrderMarkTrigger::IsActive()
 
 bool McSulfuronDarkMendingTrigger::IsActive()
 {
-    return AI_VALUE2(Unit*, "find target", "sulfuron harbinger") && GetDarkMendingCaster(botAI);
+    return FindThreatTarget(bot, "sulfuron harbinger") && GetDarkMendingCaster(botAI);
 }
 
 bool McMajordomoReflectionTrigger::IsActive()
 {
-    if (PlayerbotAI::IsTank(bot) || !AI_VALUE2(Unit*, "find target", "majordomo executus"))
+    if (PlayerbotAI::IsTank(bot) || !FindThreatTarget(bot, "majordomo executus"))
         return false;
 
-    return GetReflectedAttackTarget(bot) != nullptr;
+    return GetShieldedCastSlot(bot) >= 0 || IsSwingingIntoDamageShield(bot);
 }
 
 bool McRagnarosRangedTooCloseTrigger::IsActive()
@@ -120,7 +121,7 @@ bool McRagnarosRangedTooCloseTrigger::IsActive()
     if (!PlayerbotAI::IsRanged(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ragnaros");
+    Unit* boss = FindThreatTarget(bot, "ragnaros");
     return IsRagnarosEmerged(boss) && bot->GetExactDist2d(boss) < RAGNAROS_WRATH_SAFE_DISTANCE;
 }
 
@@ -129,7 +130,7 @@ bool McRagnarosRangedSpreadTrigger::IsActive()
     if (!PlayerbotAI::IsRanged(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    if (!IsRagnarosEmerged(AI_VALUE2(Unit*, "find target", "ragnaros")))
+    if (!IsRagnarosEmerged(FindThreatTarget(bot, "ragnaros")))
         return false;
 
     return GetNearestPlayerInRadius(bot, RAGNAROS_SPREAD_DISTANCE) != nullptr;
@@ -140,7 +141,7 @@ bool McRagnarosWrathSoonTrigger::IsActive()
     if (!PlayerbotAI::IsMelee(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ragnaros");
+    Unit* boss = FindThreatTarget(bot, "ragnaros");
     bool const engaged = IsRagnarosEmerged(boss) && boss->IsInCombat();
     uint32 const now = getMSTime();
 

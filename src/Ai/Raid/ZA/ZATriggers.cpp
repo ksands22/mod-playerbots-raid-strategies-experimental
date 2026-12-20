@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "InstanceScript.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "ZAHelpers.h"
 
 using namespace ZaHelpers;
@@ -28,7 +29,7 @@ bool ZulAmanHunterShouldMisdirectTrigger::IsActiveInEncounter()
     if (bot->getClass() != CLASS_HUNTER)
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", _bossName);
+    Unit* boss = FindThreatTarget(bot, _bossName);
     return boss && boss->GetHealthPct() > BOSS_ENGAGED_HEALTH_PCT;
 }
 
@@ -37,7 +38,7 @@ bool ZulAmanHunterShouldMisdirectTrigger::IsActiveInEncounter()
 bool AmanishiMedicineManSummonedWardTrigger::IsActive()
 {
     return IsMechanicTrackerBot(bot, ZA_MAP_ID) &&
-        AI_VALUE2(Unit*, "find target", "amani'shi medicine man");
+        FindThreatTarget(bot, "amani'shi medicine man");
 }
 
 // Akil'zon <Eagle Avatar>
@@ -47,7 +48,7 @@ bool AkilzonShouldBeTankedTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    if (!AI_VALUE2(Unit*, "find target", "akil'zon"))
+    if (!FindThreatTarget(bot, "akil'zon"))
         return false;
 
     return !GetElectricalStormTarget(bot);
@@ -58,7 +59,7 @@ bool AkilzonSpreadForStaticDisruptionTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsRanged(bot))
         return false;
 
-    if (!AI_VALUE2(Unit*, "find target", "akil'zon"))
+    if (!FindThreatTarget(bot, "akil'zon"))
         return false;
 
     std::optional<uint32> const& stormTimer = ZaState(bot->GetInstanceId()).akilzonStormTimer;
@@ -70,7 +71,7 @@ bool AkilzonSpreadForStaticDisruptionTrigger::IsActiveInEncounter()
 
 bool AkilzonElectricalStormIncomingTrigger::IsActiveInEncounter()
 {
-    if (!AI_VALUE2(Unit*, "find target", "akil'zon"))
+    if (!FindThreatTarget(bot, "akil'zon"))
         return false;
 
     std::optional<uint32> const& stormTimer = ZaState(bot->GetInstanceId()).akilzonStormTimer;
@@ -82,14 +83,14 @@ bool AkilzonElectricalStormIncomingTrigger::IsActiveInEncounter()
 
 bool AkilzonShouldTrackElectricalStormTrigger::IsActiveInEncounter()
 {
-    return IsMechanicTrackerBot(bot, ZA_MAP_ID) && AI_VALUE2(Unit*, "find target", "akil'zon");
+    return IsMechanicTrackerBot(bot, ZA_MAP_ID) && FindThreatTarget(bot, "akil'zon");
 }
 
 // Nalorakk <Bear Avatar>
 
 bool NalorakkBothFormsShouldBeTankedTrigger::IsActiveInEncounter()
 {
-    if (!AI_VALUE2(Unit*, "find target", "nalorakk"))
+    if (!FindThreatTarget(bot, "nalorakk"))
         return false;
 
     return PlayerbotAI::IsMainTank(bot) || PlayerbotAI::IsAssistTankOfIndex(bot, 0, true);
@@ -97,7 +98,7 @@ bool NalorakkBothFormsShouldBeTankedTrigger::IsActiveInEncounter()
 
 bool NalorakkSpreadForSurgeTrigger::IsActiveInEncounter()
 {
-    return PlayerbotAI::IsRanged(bot) && AI_VALUE2(Unit*, "find target", "nalorakk");
+    return PlayerbotAI::IsRanged(bot) && FindThreatTarget(bot, "nalorakk");
 }
 
 // Jan'alai <Dragonhawk Avatar>
@@ -107,7 +108,7 @@ bool JanalaiShouldBeTankedTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* janalai = AI_VALUE2(Unit*, "find target", "jan'alai");
+    Unit* janalai = FindThreatTarget(bot, "jan'alai");
     return janalai && !IsJanalaiBombing(janalai);
 }
 
@@ -116,11 +117,11 @@ bool JanalaiSpreadForFlameBreathTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsRanged(bot))
         return false;
 
-    Unit* janalai = AI_VALUE2(Unit*, "find target", "jan'alai");
+    Unit* janalai = FindThreatTarget(bot, "jan'alai");
     if (!janalai)
         return false;
 
-    if (AI_VALUE2(Unit*, "find target", "amani dragonhawk hatchling"))
+    if (FindThreatTarget(bot, "amani dragonhawk hatchling"))
         return false;
 
     return !IsJanalaiBombing(janalai);
@@ -128,7 +129,7 @@ bool JanalaiSpreadForFlameBreathTrigger::IsActiveInEncounter()
 
 bool JanalaiIsFireBombingTrigger::IsActiveInEncounter()
 {
-    Unit* janalai = AI_VALUE2(Unit*, "find target", "jan'alai");
+    Unit* janalai = FindThreatTarget(bot, "jan'alai");
     if (!janalai)
         return false;
 
@@ -140,7 +141,7 @@ bool JanalaiAmanishiHatchersSpawnedTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsRangedDps(bot))
         return false;
 
-    Unit* janalai = AI_VALUE2(Unit*, "find target", "jan'alai");
+    Unit* janalai = FindThreatTarget(bot, "jan'alai");
     if (!janalai || janalai->GetHealthPct() <= JANALAI_HATCH_ALL_HEALTH_PCT)
         return false;
 
@@ -151,30 +152,30 @@ bool JanalaiAmanishiHatchersSpawnedTrigger::IsActiveInEncounter()
 
 bool HalazziShouldBeTankedTrigger::IsActiveInEncounter()
 {
-    return PlayerbotAI::IsMainTank(bot) && AI_VALUE2(Unit*, "find target", "halazzi");
+    return PlayerbotAI::IsMainTank(bot) && FindThreatTarget(bot, "halazzi");
 }
 
 bool HalazziSpiritLynxHasAppearedTrigger::IsActiveInEncounter()
 {
     return PlayerbotAI::IsAssistTankOfIndex(bot, 0, true) &&
-        AI_VALUE2(Unit*, "find target", "halazzi");
+        FindThreatTarget(bot, "halazzi");
 }
 
 bool HalazziShouldFocusDpsTrigger::IsActiveInEncounter()
 {
-    return PlayerbotAI::IsDps(bot) && AI_VALUE2(Unit*, "find target", "halazzi");
+    return PlayerbotAI::IsDps(bot) && FindThreatTarget(bot, "halazzi");
 }
 
 // Hex Lord Malacrass
 
 bool HexLordMalacrassShouldPrioritizeAddsTrigger::IsActiveInEncounter()
 {
-    return PlayerbotAI::IsDps(bot) && AI_VALUE2(Unit*, "find target", "hex lord malacrass");
+    return PlayerbotAI::IsDps(bot) && FindThreatTarget(bot, "hex lord malacrass");
 }
 
 bool HexLordMalacrassChannelingWhirlwindTrigger::IsActiveInEncounter()
 {
-    Unit* malacrass = AI_VALUE2(Unit*, "find target", "hex lord malacrass");
+    Unit* malacrass = FindThreatTarget(bot, "hex lord malacrass");
     if (!malacrass || malacrass->GetVictim() == bot)
         return false;
 
@@ -201,7 +202,7 @@ bool HexLordMalacrassHealCastTrigger::IsActiveInEncounter()
 
 bool HexLordMalacrassFreezingTrapPlacedTrigger::IsActiveInEncounter()
 {
-    if (!AI_VALUE2(Unit*, "find target", "hex lord malacrass"))
+    if (!FindThreatTarget(bot, "hex lord malacrass"))
         return false;
 
     return GetNearbyFreezingTrap(botAI);
@@ -214,7 +215,7 @@ bool ZuljinShouldBeTankedTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin");
+    Unit* zuljin = FindThreatTarget(bot, "zul'jin");
     if (!zuljin)
         return false;
 
@@ -226,7 +227,7 @@ bool ZuljinShouldBeTankedTrigger::IsActiveInEncounter()
 
 bool ZuljinChannelingWhirlwindInTrollFormTrigger::IsActiveInEncounter()
 {
-    Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin");
+    Unit* zuljin = FindThreatTarget(bot, "zul'jin");
     if (!zuljin || !zuljin->HasAura(Id(ZaSpells::SPELL_ZULJIN_WHIRLWIND)))
         return false;
 
@@ -238,7 +239,7 @@ bool ZuljinCreepingParalysisInBearFormTrigger::IsActiveInEncounter()
     if (bot->getClass() != CLASS_PRIEST)
         return false;
 
-    Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin");
+    Unit* zuljin = FindThreatTarget(bot, "zul'jin");
     if (!zuljin || !zuljin->HasAura(Id(ZaSpells::SPELL_SHAPE_OF_THE_BEAR)))
         return false;
 
@@ -250,7 +251,7 @@ bool ZuljinSummoningCyclonesInEagleFormTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsRanged(bot))
         return false;
 
-    Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin");
+    Unit* zuljin = FindThreatTarget(bot, "zul'jin");
     if (!zuljin)
         return false;
 
@@ -268,7 +269,7 @@ bool ZuljinSpreadForDragonhawkAoeTrigger::IsActiveInEncounter()
     if (!PlayerbotAI::IsRanged(bot))
         return false;
 
-    Unit* zuljin = AI_VALUE2(Unit*, "find target", "zul'jin");
+    Unit* zuljin = FindThreatTarget(bot, "zul'jin");
     return zuljin && zuljin->HasAura(Id(ZaSpells::SPELL_SHAPE_OF_THE_DRAGONHAWK));
 }
 
@@ -276,5 +277,5 @@ bool ZuljinStandingInColumnOfFireTrigger::IsActiveInEncounter()
 {
     // Guides move out of each Column of Fire at once during the Dragonhawk form.
     float safeDistance = 0.0f;
-    return AI_VALUE2(Unit*, "find target", "zul'jin") && GetZuljinColumnOfFireInRange(botAI, safeDistance);
+    return FindThreatTarget(bot, "zul'jin") && GetZuljinColumnOfFireInRange(botAI, safeDistance);
 }

@@ -28,13 +28,14 @@
 #include "ScriptedCreature.h"
 #include "ShamanActions.h"
 #include "Spell.h"
+#include "ThreatHelpers.h"
 #include "UseMeetingStoneAction.h"
 #include "WarriorActions.h"
 #include "WipeAction.h"
 
 float GrobbulusMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "grobbulus");
+    Unit* boss = FindThreatTarget(bot, "grobbulus");
     if (!boss)
         return 1.0f;
 
@@ -99,7 +100,7 @@ float HeiganDanceMultiplier::GetValue(Action* action)
 
 float LoathebGenericMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "loatheb");
+    Unit* boss = FindThreatTarget(bot, "loatheb");
     if (!boss)
         return 1.0f;
 
@@ -113,6 +114,13 @@ float LoathebGenericMultiplier::GetValue(Action* action)
     }
     if (!dynamic_cast<CastHealingSpellAction*>(action))
         return 1.0f;
+
+    // Necrotic Aura blocks healing but not absorbs.
+    if (dynamic_cast<CastPowerWordShieldOnPartyAction*>(action) ||
+        dynamic_cast<CastPowerWordShieldOnNotFullAction*>(action))
+    {
+        return 1.0f;
+    }
 
     Aura* aura = NaxxSpellIds::GetAnyAura(bot, {NaxxSpellIds::NecroticAura10});
     if (!aura)
@@ -143,8 +151,8 @@ float ThaddiusGenericMultiplier::GetValue(Action* action)
     }
     // die at the same time
     Unit* target = AI_VALUE(Unit*, "current target");
-    Unit* feugen = AI_VALUE2(Unit*, "find target", "feugen");
-    Unit* stalagg = AI_VALUE2(Unit*, "find target", "stalagg");
+    Unit* feugen = FindThreatTarget(bot, "feugen");
+    Unit* stalagg = FindThreatTarget(bot, "stalagg");
     if (helper.IsPhasePet() && target && feugen && stalagg && target->GetHealthPct() <= 40 &&
         (feugen->GetHealthPct() >= target->GetHealthPct() + 3 || stalagg->GetHealthPct() >= target->GetHealthPct() + 3))
     {
@@ -228,7 +236,7 @@ float KelthuzadGenericMultiplier::GetValue(Action* action)
 
 float AnubrekhanGenericMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "anub'rekhan");
+    Unit* boss = FindThreatTarget(bot, "anub'rekhan");
     if (!boss)
         return 1.0f;
 
@@ -244,7 +252,7 @@ float AnubrekhanGenericMultiplier::GetValue(Action* action)
 
 float FourHorsemenGenericMultiplier::GetValue(Action* action)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sir zeliek");
+    Unit* boss = FindThreatTarget(bot, "sir zeliek");
     if (!boss)
         return 1.0f;
 
@@ -345,7 +353,7 @@ float NaxxRaidMechanicsMultiplier::GetValue(Action* action)
 
     // Hateful Strike soakers stay on Patchwerk and leave his threat to the main tank.
     if ((EncounterHelpers::IsTauntAction(bot, action) || dynamic_cast<TankAssistAction*>(action)) &&
-        IsHatefulStrikeSoaker(bot) && AI_VALUE2(Unit*, "find target", "patchwerk"))
+        IsHatefulStrikeSoaker(bot) && FindThreatTarget(bot, "patchwerk"))
         return 0.0f;
 
     Unit* target = nullptr;

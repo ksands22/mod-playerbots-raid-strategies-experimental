@@ -7,25 +7,45 @@
 #ifndef PLAYERBOTS_MARAACTIONS_H
 #define PLAYERBOTS_MARAACTIONS_H
 
+#include "EncounterHelpers.h"
 #include "MovementActions.h"
+#include <vector>
+
+class MaraudonMoveAwayFromPoisonShockAction : public MovementAction
+{
+public:
+    MaraudonMoveAwayFromPoisonShockAction(PlayerbotAI* botAI)
+        : MovementAction(botAI, "maraudon move away from poison shock") {}
+    bool Execute(Event event) override;
+    bool isUseful() override;
+
+private:
+    uint32 _lastStep = 0;
+};
+
+class MaraudonSetPetStanceAction : public Action
+{
+public:
+    MaraudonSetPetStanceAction(PlayerbotAI* botAI) : Action(botAI, "maraudon set pet stance") {}
+    bool Execute(Event event) override;
+
+private:
+    std::vector<EncounterHelpers::SavedMinionStance> _previousReactStates;
+};
 
 // Tinkerer Gizlock
-
 class GizlockAvoidDragonGunAction : public MovementAction
 {
 public:
     GizlockAvoidDragonGunAction(PlayerbotAI* botAI) : MovementAction(botAI, "gizlock avoid dragon gun") {}
-
     bool Execute(Event event) override;
 };
 
 // Princess Theradras
-
 class TheradrasAvoidDustFieldAction : public MovementAction
 {
 public:
     TheradrasAvoidDustFieldAction(PlayerbotAI* botAI) : MovementAction(botAI, "theradras avoid dust field") {}
-
     bool Execute(Event event) override;
 };
 

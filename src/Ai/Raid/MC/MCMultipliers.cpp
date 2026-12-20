@@ -19,6 +19,9 @@
 #include "ReachTargetActions.h"
 #include "ShamanActions.h"
 #include "SpellAuras.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include "WarriorActions.h"
 
 using namespace MoltenCoreHelpers;
@@ -44,7 +47,7 @@ static bool IsDpsBotWithAoeAction(Player* bot, Action* action)
 
 float GarrDisableDpsAoeMultiplier::GetValue(Action* action)
 {
-    if (AI_VALUE2(Unit*, "find target", "garr"))
+    if (FindThreatTarget(bot, "garr"))
     {
         if (IsDpsBotWithAoeAction(bot, action))
             return 0.0f;
@@ -67,7 +70,7 @@ static bool IsAllowedGeddonMovementAction(Action* action)
 
 float BaronGeddonAbilityMultiplier::GetValue(Action* action)
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "baron geddon"))
+    if (Unit* boss = FindThreatTarget(bot, "baron geddon"))
     {
         if (boss->HasAura(SPELL_INFERNO))
         {
@@ -104,7 +107,7 @@ static bool IsSingleLivingTankInGroup(Player* bot)
 
 float GolemaggMultiplier::GetValue(Action* action)
 {
-    if (Unit* golemagg = AI_VALUE2(Unit*, "find target", "golemagg the incinerator"))
+    if (Unit* golemagg = FindThreatTarget(bot, "golemagg the incinerator"))
     {
         // Below 10% (soft enrage: Earthquake + converging Core Ragers) the
         // fight is a burn race, everyone dps, no splash management.
@@ -145,18 +148,30 @@ float GolemaggMultiplier::GetValue(Action* action)
 
 float MajordomoReflectionMultiplier::GetValue(Action* action)
 {
-    if (PlayerbotAI::IsTank(bot) || !AI_VALUE2(Unit*, "find target", "majordomo executus"))
+    if (PlayerbotAI::IsTank(bot) || !FindThreatTarget(bot, "majordomo executus"))
         return 1.0f;
 
-    // Target picking resolves its own target, so judge it by the one the bot is already on.
-    Unit* target = nullptr;
-    if (dynamic_cast<CastSpellAction*>(action))
-        target = action->GetTarget();
-    else if (dynamic_cast<AttackAction*>(action))
-        target = AI_VALUE(Unit*, "current target");
+    // Only melee swings hit Damage Shield. A ranged bot or one without a target gets its target from these actions,
+    // so it is let through, and the trigger stops the swing if that starts one.
+    if (dynamic_cast<AttackAction*>(action))
+    {
+        if (!PlayerbotAI::IsMelee(bot) || !AI_VALUE(Unit*, "current target"))
+            return 1.0f;
 
-    if (target && IsReflectingAttacksFrom(target, bot))
-        return 0.0f;
+        // "dps assist" attacks "dps target"; the plain attack actions keep the base "self target" name.
+        Unit* target =
+            action->GetTargetName() == "self target" ? AI_VALUE(Unit*, "current target") : action->GetTarget();
+        return target && target->HasAura(SPELL_DAMAGE_SHIELD) ? 0.0f : 1.0f;
+    }
 
-    return 1.0f;
+    auto* spellAction = dynamic_cast<CastSpellAction*>(action);
+    if (!spellAction)
+        return 1.0f;
+
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(AI_VALUE2(uint32, "spell id", spellAction->getSpell()));
+    if (!IsReflectableSpell(spellInfo) && !IsDamageShieldHit(spellInfo))
+        return 1.0f;
+
+    // DoTs and crowd control pick their own target, which need not be "current target".
+    return IsSpellPunishedByShield(spellInfo, spellAction->GetTarget()) ? 0.0f : 1.0f;
 }

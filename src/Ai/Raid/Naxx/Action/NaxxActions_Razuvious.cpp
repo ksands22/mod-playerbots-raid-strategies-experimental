@@ -9,6 +9,7 @@
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 #include "SharedDefines.h"
+#include "ThreatHelpers.h"
 
 namespace
 {
@@ -25,7 +26,7 @@ bool RazuviousUseObedienceCrystalAction::Execute(Event /*event*/)
     // bot->GetCharm
     if (Unit* charm = bot->GetCharm())
     {
-        Unit* target = AI_VALUE2(Unit*, "find target", "instructor razuvious");
+        Unit* target = FindThreatTarget(bot, "instructor razuvious");
         if (!target)
             return false;
 
@@ -65,22 +66,22 @@ bool RazuviousUseObedienceCrystalAction::Execute(Event /*event*/)
             if (forceObedience->GetDuration() >= int32(duration_time - 500))
                 tauntUseful = false;
 
-            if (tauntUseful && !charm->HasSpellCooldown(29060))
+            if (tauntUseful && !charm->GetSpellHistory()->HasCooldown(29060))
             {
                 // shield
-                if (!charm->HasSpellCooldown(SPELL_BONE_BARRIER))
+                if (!charm->GetSpellHistory()->HasCooldown(SPELL_BONE_BARRIER))
                 {
                     charm->CastSpell(charm, SPELL_BONE_BARRIER, true);
-                    charm->AddSpellCooldown(SPELL_BONE_BARRIER, 0, 30 * IN_MILLISECONDS);
+                    charm->GetSpellHistory()->AddCooldown(SPELL_BONE_BARRIER, 0, Milliseconds(30 * IN_MILLISECONDS));
                 }
                 charm->CastSpell(target, SPELL_UNDERSTUDY_TAUNT, true);
-                charm->AddSpellCooldown(SPELL_UNDERSTUDY_TAUNT, 0, 20 * IN_MILLISECONDS);
+                charm->GetSpellHistory()->AddCooldown(SPELL_UNDERSTUDY_TAUNT, 0, Milliseconds(20 * IN_MILLISECONDS));
             }
             // strike
-            if (!charm->HasSpellCooldown(SPELL_BLOOD_STRIKE))
+            if (!charm->GetSpellHistory()->HasCooldown(SPELL_BLOOD_STRIKE))
             {
                 charm->CastSpell(target, SPELL_BLOOD_STRIKE, true);
-                charm->AddSpellCooldown(SPELL_BLOOD_STRIKE, 0, 4 * IN_MILLISECONDS);
+                charm->GetSpellHistory()->AddCooldown(SPELL_BLOOD_STRIKE, 0, Milliseconds(4 * IN_MILLISECONDS));
             }
         }
     }
@@ -145,8 +146,8 @@ bool RazuviousTargetAction::Execute(Event /*event*/)
     if (!helper.UpdateBossAI())
         return false;
 
-    Unit* razuvious = AI_VALUE2(Unit*, "find target", "instructor razuvious");
-    Unit* understudy = AI_VALUE2(Unit*, "find target", "death knight understudy");
+    Unit* razuvious = FindThreatTarget(bot, "instructor razuvious");
+    Unit* understudy = FindThreatTarget(bot, "death knight understudy");
     Unit* target = nullptr;
     if (PlayerbotAI::IsTank(bot))
         target = understudy;

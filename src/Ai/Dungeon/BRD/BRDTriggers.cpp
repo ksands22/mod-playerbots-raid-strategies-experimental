@@ -8,6 +8,7 @@
 #include "BRDShared.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BRDShared;
 using namespace EncounterHelpers;
@@ -17,5 +18,5 @@ using namespace EncounterHelpers;
 bool FlamelashIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, BRD_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "ambassador flamelash");
+            FindThreatTarget(bot, "ambassador flamelash");
 }

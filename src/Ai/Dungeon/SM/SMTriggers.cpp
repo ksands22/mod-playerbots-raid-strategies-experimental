@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "SMHelpers.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace SMShared;
@@ -16,7 +17,7 @@ using namespace SMShared;
 
 bool DoanDetonationTrigger::IsActive()
 {
-    Unit* doan = AI_VALUE2(Unit*, "find target", "arcanist doan");
+    Unit* doan = FindThreatTarget(bot, "arcanist doan");
     if (!IsDoanDetonating(doan))
         return false;
 
@@ -30,7 +31,7 @@ bool HerodWhirlwindTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* herod = AI_VALUE2(Unit*, "find target", "herod");
+    Unit* herod = FindThreatTarget(bot, "herod");
     if (!IsHerodWhirlwinding(herod))
         return false;
 
@@ -42,5 +43,5 @@ bool HerodWhirlwindTrigger::IsActive()
 bool WhitemaneIsActiveTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, SM_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "high inquisitor whitemane");
+            FindThreatTarget(bot, "high inquisitor whitemane");
 }

@@ -7,6 +7,7 @@
 #include "ArcTriggers.h"
 #include "ArcShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace ArcShared;
 
@@ -17,7 +18,7 @@ bool DalliahWhirlwindTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* dalliah = AI_VALUE2(Unit*, "find target", "dalliah the doomsayer");
+    Unit* dalliah = FindThreatTarget(bot, "dalliah the doomsayer");
     if (!dalliah || !dalliah->HasAura(SPELL_DALLIAH_WHIRLWIND))
         return false;
 

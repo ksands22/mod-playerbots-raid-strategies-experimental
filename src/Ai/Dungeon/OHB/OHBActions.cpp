@@ -7,6 +7,7 @@
 #include "OHBActions.h"
 #include "OHBShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace OHBShared;
 
@@ -14,7 +15,7 @@ using namespace OHBShared;
 
 bool DrakeAvoidWhirlwindAction::Execute(Event /*event*/)
 {
-    Unit* drake = AI_VALUE2(Unit*, "find target", "lieutenant drake");
+    Unit* drake = FindThreatTarget(bot, "lieutenant drake");
     if (!drake)
         return false;
 

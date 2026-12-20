@@ -9,6 +9,7 @@
 #include "RSActions.h"
 #include "RSScripts.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include "Timer.h"
 #include "Trigger.h"
 #include <set>
@@ -18,7 +19,7 @@ bool RsBaltharusBrandTrigger::IsActive()
     if (!bot->HasAura(SPELL_ENERVATING_BRAND))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "baltharus the warborn");
+    Unit* boss = FindThreatTarget(bot, "baltharus the warborn");
     return boss != nullptr;
 }
 
@@ -27,7 +28,7 @@ bool RsBaltharusTankPositionTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "baltharus the warborn");
+    Unit* boss = FindThreatTarget(bot, "baltharus the warborn");
     return boss != nullptr;
 }
 
@@ -36,7 +37,7 @@ bool RsBaltharusHealerPositionTrigger::IsActive()
     if (!PlayerbotAI::IsHeal(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "baltharus the warborn");
+    Unit* boss = FindThreatTarget(bot, "baltharus the warborn");
     return boss != nullptr;
 }
 
@@ -45,7 +46,7 @@ bool RsBaltharusAvoidFrontTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "baltharus the warborn");
+    Unit* boss = FindThreatTarget(bot, "baltharus the warborn");
     return boss != nullptr;
 }
 
@@ -54,7 +55,7 @@ bool RsSavianaConflagrationTrigger::IsActive()
     if (!bot->HasAura(SPELL_FLAME_BEACON))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "saviana ragefire");
+    Unit* boss = FindThreatTarget(bot, "saviana ragefire");
     return boss != nullptr;
 }
 
@@ -64,7 +65,7 @@ bool RsSavianaEnrageTrigger::IsActive()
     if (bot->getClass() != CLASS_HUNTER)
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "saviana ragefire");
+    Unit* boss = FindThreatTarget(bot, "saviana ragefire");
     if (!boss)
         return false;
 
@@ -78,7 +79,7 @@ bool RsSavianaTankPositionTrigger::IsActive()
     if (!PlayerbotAI::IsMainTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "saviana ragefire");
+    Unit* boss = FindThreatTarget(bot, "saviana ragefire");
     return boss != nullptr;
 }
 
@@ -87,7 +88,7 @@ bool RsSavianaAvoidFrontTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "saviana ragefire");
+    Unit* boss = FindThreatTarget(bot, "saviana ragefire");
     if (!boss)
         return false;
 
@@ -102,7 +103,7 @@ bool RsSavianaMeleeSpreadTrigger::IsActive()
     if (bot->HasAura(SPELL_FLAME_BEACON))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "saviana ragefire");
+    Unit* boss = FindThreatTarget(bot, "saviana ragefire");
     if (!boss)
         return false;
 
@@ -114,7 +115,7 @@ bool RsZarithrianAddsTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot) || PlayerbotAI::IsHeal(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "general zarithrian");
+    Unit* boss = FindThreatTarget(bot, "general zarithrian");
     if (!boss || !boss->IsAlive())
         return false;
 
@@ -126,7 +127,7 @@ bool RsZarithrianTankTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "general zarithrian");
+    Unit* boss = FindThreatTarget(bot, "general zarithrian");
     return boss != nullptr;
 }
 

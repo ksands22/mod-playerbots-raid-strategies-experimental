@@ -5,9 +5,9 @@
  */
 
 #include "MechTriggers.h"
-#include "AiObject.h"
 #include "MechShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 bool SepethreaKiteFlameTrigger::IsActive()
 {
@@ -52,7 +52,7 @@ bool SepethreaFocusBossTrigger::IsActive()
 
 bool IronhandJackhammerTrigger::IsActive()
 {
-    Unit* ironhand = AI_VALUE2(Unit*, "find target", "gatewatcher iron-hand");
+    Unit* ironhand = FindThreatTarget(bot, "gatewatcher iron-hand");
     // A channel may carry its aura on the targets rather than the caster, so check the channel too
     if (!ironhand || (!ironhand->HasAura(MechanarIronhand::SPELL_JACKHAMMER) &&
                       !ironhand->FindCurrentSpellBySpellId(MechanarIronhand::SPELL_JACKHAMMER)))

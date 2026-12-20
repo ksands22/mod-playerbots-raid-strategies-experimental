@@ -13,13 +13,14 @@
 #include "ObjectAccessor.h"
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "Trigger.h"
 #include "Vehicle.h"
 
 //Lord Marrogwar
 bool IccLmTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "lord marrowgar");
+    Unit* boss = FindThreatTarget(bot, "lord marrowgar");
     if (!boss)
         return false;
 
@@ -58,7 +59,7 @@ bool IccInterruptTrigger::IsActive()
 
 bool IccLadyDeathwhisperTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "lady deathwhisper");
+    Unit* boss = FindThreatTarget(bot, "lady deathwhisper");
     if (!boss)
         return false;
 
@@ -68,7 +69,7 @@ bool IccLadyDeathwhisperTrigger::IsActive()
 //Gunship Battle
 bool IccRottingFrostGiantTankPositionTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "rotting frost giant");
+    Unit* boss = FindThreatTarget(bot, "rotting frost giant");
     if (!boss)
         return false;
 
@@ -153,7 +154,7 @@ bool IccGunshipRocketPackSetupTrigger::IsActive()
 //DBS
 bool IccDbsTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "deathbringer saurfang");
+    Unit* boss = FindThreatTarget(bot, "deathbringer saurfang");
     if (!boss)
         return false;
 
@@ -164,7 +165,7 @@ bool IccDbsTrigger::IsActive()
 
 bool IccDbsMainTankRuneOfBloodTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "deathbringer saurfang");
+    Unit* boss = FindThreatTarget(bot, "deathbringer saurfang");
 
     if (!boss)
         return false;
@@ -185,7 +186,7 @@ bool IccDbsMainTankRuneOfBloodTrigger::IsActive()
 
 bool IccDogsTrigger::IsActive()
 {
-    if (AI_VALUE2(Unit*, "find target", "stinky") || AI_VALUE2(Unit*, "find target", "precious"))
+    if (FindThreatTarget(bot, "stinky") || FindThreatTarget(bot, "precious"))
         return true;
 
     return false;
@@ -194,7 +195,7 @@ bool IccDogsTrigger::IsActive()
 //FESTERGUT
 bool IccFestergutGroupPositionTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "festergut");
+    Unit* boss = FindThreatTarget(bot, "festergut");
     if (!boss)
         return false;
 
@@ -205,7 +206,7 @@ bool IccFestergutGroupPositionTrigger::IsActive()
 
 bool IccFestergutSporeTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "festergut");
+    Unit* boss = FindThreatTarget(bot, "festergut");
     if (!boss || PlayerbotAI::IsTank(bot))
         return false;
 
@@ -214,7 +215,7 @@ bool IccFestergutSporeTrigger::IsActive()
 
 bool IccFestergutAvoidMalleableGooTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "festergut");
+    Unit* boss = FindThreatTarget(bot, "festergut");
     if (!boss)
         return false;
 
@@ -268,7 +269,7 @@ bool IccFestergutAvoidMalleableGooTrigger::IsActive()
 //ROTFACE
 bool IccRotfaceTankPositionTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "rotface");
+    Unit* boss = FindThreatTarget(bot, "rotface");
     if (!boss || !(PlayerbotAI::IsTank(bot) || PlayerbotAI::IsMelee(bot)))
         return false;
 
@@ -279,7 +280,7 @@ bool IccRotfaceTankPositionTrigger::IsActive()
 
 bool IccRotfaceGroupPositionTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "rotface");
+    Unit* boss = FindThreatTarget(bot, "rotface");
     if (!boss)
         return false;
 
@@ -317,7 +318,7 @@ bool IccRotfaceMoveAwayFromExplosionTrigger::IsActive()
 
 bool IccRotfaceAvoidVileGasTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "rotface");
+    Unit* boss = FindThreatTarget(bot, "rotface");
     if (!boss)
         return false;
 
@@ -346,7 +347,7 @@ bool IccRotfaceAvoidVileGasTrigger::IsActive()
 bool IccPutricideGrowingOozePuddleTrigger::IsActive()
 {
     // Early return if boss doesn't exist
-    Unit* boss = AI_VALUE2(Unit*, "find target", "professor putricide");
+    Unit* boss = FindThreatTarget(bot, "professor putricide");
     if (!boss)
         return false;
 
@@ -366,7 +367,7 @@ bool IccPutricideGrowingOozePuddleTrigger::IsActive()
 
 bool IccPutricideVolatileOozeTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "volatile ooze");
+    Unit* boss = FindThreatTarget(bot, "volatile ooze");
     if (!boss)
         return false;
 
@@ -378,11 +379,11 @@ bool IccPutricideVolatileOozeTrigger::IsActive()
 
 bool IccPutricideGasCloudTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "gas cloud");
+    Unit* boss = FindThreatTarget(bot, "gas cloud");
     if (!boss)
         return false;
 
-    Unit* boss1 = AI_VALUE2(Unit*, "find target", "volatile ooze");
+    Unit* boss1 = FindThreatTarget(bot, "volatile ooze");
 
     bool hasGaseousBloat = botAI->HasAura("Gaseous Bloat", bot);
 
@@ -397,12 +398,12 @@ bool IccPutricideGasCloudTrigger::IsActive()
 
 bool IccPutricideMutatedPlagueTrigger::IsActive()
 {
-    return AI_VALUE2(Unit*, "find target", "professor putricide") != nullptr;
+    return FindThreatTarget(bot, "professor putricide") != nullptr;
 }
 
 bool IccPutricideMalleableGooTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "professor putricide");
+    Unit* boss = FindThreatTarget(bot, "professor putricide");
     if (!boss)
         return false;
 
@@ -434,7 +435,7 @@ bool IccPutricideMalleableGooTrigger::IsActive()
 
 bool IccPutricideAbominationTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "professor putricide");
+    Unit* boss = FindThreatTarget(bot, "professor putricide");
     if (!boss)
         return false;
 
@@ -485,7 +486,7 @@ bool IccPutricideAbominationTrigger::IsActive()
 //BPC
 bool IccBpcKelesethTankTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "prince keleseth");
+    Unit* boss = FindThreatTarget(bot, "prince keleseth");
     if (!boss)
         return false;
 
@@ -521,7 +522,7 @@ bool IccBpcEmpoweredVortexTrigger::IsActive()
     if (PlayerbotAI::IsMainTank(bot) || PlayerbotAI::IsAssistTank(bot))
         return false;
 
-    Unit* valanar = AI_VALUE2(Unit*, "find target", "prince valanar");
+    Unit* valanar = FindThreatTarget(bot, "prince valanar");
     if (!valanar)
         return false;
 
@@ -587,9 +588,9 @@ bool IccBpcBallOfFlameTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* valanar = AI_VALUE2(Unit*, "find target", "prince valanar");
-    Unit* taldaram = AI_VALUE2(Unit*, "find target", "prince taldaram");
-    Unit* keleseth = AI_VALUE2(Unit*, "find target", "prince keleseth");
+    Unit* valanar = FindThreatTarget(bot, "prince valanar");
+    Unit* taldaram = FindThreatTarget(bot, "prince taldaram");
+    Unit* keleseth = FindThreatTarget(bot, "prince keleseth");
 
     if (!(valanar || taldaram || keleseth))
         return false;
@@ -604,7 +605,7 @@ bool IccBpcBallOfFlameTrigger::IsActive()
 // BQL
 bool IccBqlGroupPositionTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "blood-queen lana'thel");
+    Unit* boss = FindThreatTarget(bot, "blood-queen lana'thel");
     if (!boss)
         return false;
 
@@ -618,7 +619,7 @@ bool IccBqlGroupPositionTrigger::IsActive()
 
 bool IccBqlPactOfDarkfallenTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "blood-queen lana'thel");
+    Unit* boss = FindThreatTarget(bot, "blood-queen lana'thel");
     if (!boss)
         return false;
 
@@ -634,7 +635,7 @@ bool IccBqlPactOfDarkfallenTrigger::IsActive()
 
 bool IccBqlVampiricBiteTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "blood-queen lana'thel");
+    Unit* boss = FindThreatTarget(bot, "blood-queen lana'thel");
     if (!boss)
         return false;
 
@@ -660,7 +661,7 @@ bool IccValkyreSpearTrigger::IsActive()
 
 bool IccSisterSvalnaTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sister svalna");
+    Unit* boss = FindThreatTarget(bot, "sister svalna");
     if (!boss)
         return false;
 
@@ -919,7 +920,7 @@ bool IccSindragosaHotTrigger::IsActive()
 
 bool IccSindragosaBlisteringColdTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sindragosa");
+    Unit* boss = FindThreatTarget(bot, "sindragosa");
     if (!boss)
         return false;
 
@@ -947,7 +948,7 @@ bool IccSindragosaBlisteringColdTrigger::IsActive()
 
 bool IccSindragosaUnchainedMagicTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sindragosa");
+    Unit* boss = FindThreatTarget(bot, "sindragosa");
     if (!boss)
         return false;
 
@@ -965,7 +966,7 @@ bool IccSindragosaUnchainedMagicTrigger::IsActive()
 
 bool IccSindragosaChilledToTheBoneTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sindragosa");
+    Unit* boss = FindThreatTarget(bot, "sindragosa");
     if (!boss)
         return false;
 
@@ -983,7 +984,7 @@ bool IccSindragosaChilledToTheBoneTrigger::IsActive()
 
 bool IccSindragosaMysticBuffetTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sindragosa");
+    Unit* boss = FindThreatTarget(bot, "sindragosa");
     if (!boss)
         return false;
 
@@ -1036,7 +1037,7 @@ bool IccLichKingShadowTrapTrigger::IsActive()
     if (vdw)
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "the lich king");
+    Unit* boss = FindThreatTarget(bot, "the lich king");
     if (!boss)
         return false;
 
@@ -1073,7 +1074,7 @@ bool IccLichKingNecroticPlagueTrigger::IsActive()
     if (vdw)
         return false;
 
-    if (!AI_VALUE2(Unit*, "find target", "the lich king"))
+    if (!FindThreatTarget(bot, "the lich king"))
         return false;
 
     return botAI->HasAura("Necrotic Plague", bot);
@@ -1085,7 +1086,7 @@ bool IccLichKingWinterTrigger::IsActive()
     if (vdw)
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "the lich king");
+    Unit* boss = FindThreatTarget(bot, "the lich king");
     if (!boss)
         return false;
 

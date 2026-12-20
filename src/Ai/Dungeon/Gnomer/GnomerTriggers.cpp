@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "GnomerShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace GnomerShared;
@@ -17,5 +18,5 @@ using namespace GnomerShared;
 bool ThermapluggWalkingBombTrigger::IsActive()
 {
     return  IsMechanicTrackerBot(bot, GNOMER_MAP_ID) &&
-            AI_VALUE2(Unit*, "find target", "mekgineer thermaplugg");
+            FindThreatTarget(bot, "mekgineer thermaplugg");
 }

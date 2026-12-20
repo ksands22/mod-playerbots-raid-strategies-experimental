@@ -9,23 +9,33 @@
 
 #include "Trigger.h"
 
-// Tinkerer Gizlock
+class MaraudonPoisonShockTrigger : public Trigger
+{
+public:
+    MaraudonPoisonShockTrigger(PlayerbotAI* botAI) : Trigger(botAI, "maraudon poison shock") {}
+    bool IsActive() override;
+};
 
+class MaraudonPetHazardTrigger : public Trigger
+{
+public:
+    MaraudonPetHazardTrigger(PlayerbotAI* botAI) : Trigger(botAI, "maraudon pet hazard") {}
+    bool IsActive() override;
+};
+
+// Tinkerer Gizlock
 class GizlockDragonGunTrigger : public Trigger
 {
 public:
     GizlockDragonGunTrigger(PlayerbotAI* botAI) : Trigger(botAI, "gizlock dragon gun") {}
-
     bool IsActive() override;
 };
 
 // Princess Theradras
-
 class TheradrasDustFieldTrigger : public Trigger
 {
 public:
     TheradrasDustFieldTrigger(PlayerbotAI* botAI) : Trigger(botAI, "theradras dust field") {}
-
     bool IsActive() override;
 };
 

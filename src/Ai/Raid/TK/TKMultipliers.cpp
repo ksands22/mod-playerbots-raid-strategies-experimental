@@ -18,6 +18,7 @@
 #include "ShamanActions.h"
 #include "TKActions.h"
 #include "TKHelpers.h"
+#include "ThreatHelpers.h"
 #include "WarlockActions.h"
 
 using namespace TkHelpers;
@@ -40,7 +41,7 @@ float AlarSuppressGapClosersMultiplier::GetValueInEncounter(Action* action)
     if (!isBlockedMovement && !dynamic_cast<CastReachTargetSpellAction*>(action))
         return 1.0f;
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar || IsAlarInPhase2(alar->GetInstanceId()))
         return 1.0f;
 
@@ -67,7 +68,7 @@ float AlarControlMovementMultiplier::GetValueInEncounter(Action* action)
     if (dynamic_cast<TankFaceAction*>(action) || dynamic_cast<SetBehindTargetAction*>(action))
         return 1.0f;
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return 1.0f;
 
@@ -89,7 +90,7 @@ float AlarDisableAutomaticTargetingMultiplier::GetValueInEncounter(Action* actio
     if (!dynamic_cast<TankAssistAction*>(action) && !dynamic_cast<DpsAssistAction*>(action))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "al'ar") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "al'ar") ? 0.0f : 1.0f;
 }
 
 float AlarStayAwayFromRebirthMultiplier::GetValueInEncounter(Action* action)
@@ -107,7 +108,7 @@ float AlarStayAwayFromRebirthMultiplier::GetValueInEncounter(Action* action)
     if (dynamic_cast<AlarJumpFromPlatformAction*>(action))
         return 1.0f;
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar || IsAlarInPhase2(alar->GetInstanceId()))
         return 1.0f;
 
@@ -132,7 +133,7 @@ float AlarControlTauntingMultiplier::GetValueInEncounter(Action* action)
     if (!isFirstAlarTank && !IsSecondAlarTank(bot))
         return 1.0f;
 
-    Unit* alar = AI_VALUE2(Unit*, "find target", "al'ar");
+    Unit* alar = FindThreatTarget(bot, "al'ar");
     if (!alar)
         return 1.0f;
 
@@ -170,7 +171,7 @@ float VoidReaverMaintainPositionsMultiplier::GetValueInEncounter(Action* action)
     if (dynamic_cast<SetBehindTargetAction*>(action))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "void reaver") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "void reaver") ? 0.0f : 1.0f;
 }
 
 // High Astromancer Solarian
@@ -188,7 +189,7 @@ float HighAstromancerSolarianKeepTremorTotemMultiplier::GetValueInEncounter(Acti
         return 1.0f;
     }
 
-    Unit* astromancer = AI_VALUE2(Unit*, "find target", "high astromancer solarian");
+    Unit* astromancer = FindThreatTarget(bot, "high astromancer solarian");
     return IsSolarianInVoidwalkerPhase(astromancer) ? 0.0f : 1.0f;
 }
 
@@ -206,7 +207,7 @@ float HighAstromancerSolarianWrathStayAwayMultiplier::GetValueInEncounter(Action
     if (dynamic_cast<HighAstromancerSolarianMoveAwayFromGroupAction*>(action))
         return 1.0f;
 
-    Unit* astromancer = AI_VALUE2(Unit*, "find target", "high astromancer solarian");
+    Unit* astromancer = FindThreatTarget(bot, "high astromancer solarian");
     if (!astromancer || astromancer->HasAura(Id(TkSpells::SPELL_SOLARIAN_TRANSFORM)))
         return 1.0f;
 
@@ -224,7 +225,7 @@ float HighAstromancerSolarianDisableMeleeTargetingMultiplier::GetValueInEncounte
     if (!dynamic_cast<TankAssistAction*>(action) && !dynamic_cast<DpsAssistAction*>(action))
         return 1.0f;
 
-    Unit* astromancer = AI_VALUE2(Unit*, "find target", "high astromancer solarian");
+    Unit* astromancer = FindThreatTarget(bot, "high astromancer solarian");
     if (!astromancer)
         return 1.0f;
 
@@ -237,48 +238,25 @@ float HighAstromancerSolarianDisableMeleeTargetingMultiplier::GetValueInEncounte
         return 1.0f;
     }
 
-    return AI_VALUE2(Unit*, "find target", "solarium priest") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "solarium priest") ? 0.0f : 1.0f;
 }
 
 // Kael'thas Sunstrider <Lord of the Blood Elves>
 
-float KaelthasSunstriderWaitForDpsMultiplier::GetValueInEncounter(Action* action)
+float KaelthasSunstriderHoldDpsMultiplier::GetValueInEncounter(Action* action)
 {
-    if (!dynamic_cast<CastSpellAction*>(action) && !dynamic_cast<AttackAction*>(action))
-        return 1.0f;
-
-    if (dynamic_cast<CastHealingSpellAction*>(action) ||
-        dynamic_cast<CastFearWardOnMainTankAction*>(action))
+    if (!IsDpsHoldCandidate(bot, action) ||
+        dynamic_cast<CastFearWardOnMainTankAction*>(action) ||
+        dynamic_cast<KaelthasSunstriderAssignAdvisorDpsPriorityAction*>(action))
     {
         return 1.0f;
     }
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
-    if (GetKaelthasTkPhase(kaelthas) != PHASE_SINGLE_ADVISOR)
-        return 1.0f;
-
-    constexpr uint32 dpsWaitMs = 10 * IN_MILLISECONDS;
-    std::optional<uint32> const& waitStart = TkState(kaelthas->GetInstanceId()).advisorDpsWaitTimer;
-    if (waitStart && *waitStart != ADVISOR_DPS_WAIT_NOT_STARTED &&
-        getMSTimeDiff(*waitStart, getMSTime()) >= dpsWaitMs)
-    {
-        return 1.0f;
-    }
-
-    // Only the applicable tank may attack during the first 10 seconds of an advisor in phase 1.
-    if (IsAdvisorActive(AI_VALUE2(Unit*, "find target", "lord sanguinar")))
-        return PlayerbotAI::IsMainTank(bot) ? 1.0f : 0.0f;
-
-    if (IsAdvisorActive(AI_VALUE2(Unit*, "find target", "grand astromancer capernian")))
-        return IsCapernianTank(bot) ? 1.0f : 0.0f;
-
-    if (IsAdvisorActive(AI_VALUE2(Unit*, "find target", "master engineer telonicus")))
-        return PlayerbotAI::IsAssistTankOfIndex(bot, 0, true) ? 1.0f : 0.0f;
-
-    return 1.0f;
+    return IsKaelthasAdvisorDpsHoldActive(botAI, kaelthas) ? GetDpsHoldValue(bot, action) : 1.0f;
 }
 
 float KaelthasSunstriderKiteThaladredMultiplier::GetValueInEncounter(Action* action)
@@ -292,7 +270,7 @@ float KaelthasSunstriderKiteThaladredMultiplier::GetValueInEncounter(Action* act
     if (dynamic_cast<KaelthasSunstriderKiteThaladredAction*>(action))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
@@ -303,7 +281,7 @@ float KaelthasSunstriderKiteThaladredMultiplier::GetValueInEncounter(Action* act
     if (PlayerbotAI::IsTank(bot) && phase == PHASE_ALL_ADVISORS)
         return 1.0f;
 
-    Unit* thaladred = AI_VALUE2(Unit*, "find target", "thaladred the darkener");
+    Unit* thaladred = FindThreatTarget(bot, "thaladred the darkener");
     return thaladred && thaladred->GetVictim() == bot ? 0.0f : 1.0f;
 }
 
@@ -318,7 +296,7 @@ float KaelthasSunstriderControlMisdirectionMultiplier::GetValueInEncounter(Actio
     if (!dynamic_cast<CastMisdirectionOnMainTankAction*>(action))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
@@ -337,7 +315,7 @@ float KaelthasSunstriderDisableWarlockTankSoulshatterMultiplier::GetValueInEncou
     if (!dynamic_cast<CastSoulshatterAction*>(action))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
@@ -345,7 +323,7 @@ float KaelthasSunstriderDisableWarlockTankSoulshatterMultiplier::GetValueInEncou
     if (phase != PHASE_SINGLE_ADVISOR && phase != PHASE_ALL_ADVISORS)
         return 1.0f;
 
-    Unit* capernian = AI_VALUE2(Unit*, "find target", "grand astromancer capernian");
+    Unit* capernian = FindThreatTarget(bot, "grand astromancer capernian");
     if (!IsAdvisorActive(capernian))
         return 1.0f;
 
@@ -366,14 +344,14 @@ float KaelthasSunstriderKeepDistanceFromCapernianMultiplier::GetValueInEncounter
     if (dynamic_cast<KaelthasSunstriderSpreadAndMoveAwayFromCapernianAction*>(action))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
     if (GetKaelthasTkPhase(kaelthas) != PHASE_SINGLE_ADVISOR)
         return 1.0f;
 
-    Unit* capernian = AI_VALUE2(Unit*, "find target", "grand astromancer capernian");
+    Unit* capernian = FindThreatTarget(bot, "grand astromancer capernian");
     if (!capernian)
         return 1.0f;
 
@@ -392,7 +370,7 @@ float KaelthasSunstriderManageWeaponTankingMultiplier::GetValueInEncounter(Actio
     if (!PlayerbotAI::IsMainTank(bot))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
@@ -407,7 +385,7 @@ float KaelthasSunstriderSuppressEquipUpgradeMultiplier::GetValueInEncounter(Acti
         return 1.0f;
     }
 
-    return AI_VALUE2(Unit*, "find target", "kael'thas sunstrider") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "kael'thas sunstrider") ? 0.0f : 1.0f;
 }
 
 float KaelthasSunstriderManageAutomaticTargetingMultiplier::GetValueInEncounter(Action* action)
@@ -417,7 +395,7 @@ float KaelthasSunstriderManageAutomaticTargetingMultiplier::GetValueInEncounter(
     if (!isDpsAssist && !dynamic_cast<TankAssistAction*>(action))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
@@ -443,6 +421,20 @@ float KaelthasSunstriderManageAutomaticTargetingMultiplier::GetValueInEncounter(
     return PlayerbotAI::IsMainTank(bot) ? 0.0f : 1.0f;
 }
 
+// Stop melee from dropping to their non-combat engines during the weapon phase (in the event that
+// the only weapons remaining are in range of the axe).
+float KaelthasSunstriderKeepMeleeInCombatMultiplier::GetValueInEncounter(Action* action)
+{
+    if (!dynamic_cast<DropTargetAction*>(action))
+        return 1.0f;
+
+    if (!PlayerbotAI::IsMelee(bot) || !PlayerbotAI::IsDps(bot))
+        return 1.0f;
+
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
+    return kaelthas && GetKaelthasTkPhase(kaelthas) == PHASE_WEAPONS ? 0.0f : 1.0f;
+}
+
 float KaelthasSunstriderDisableDisperseMultiplier::GetValueInEncounter(Action* action)
 {
     if (botAI->GetState() == BOT_STATE_NON_COMBAT)
@@ -454,7 +446,7 @@ float KaelthasSunstriderDisableDisperseMultiplier::GetValueInEncounter(Action* a
     if (dynamic_cast<SetBehindTargetAction*>(action))
         return 1.0f;
 
-    return AI_VALUE2(Unit*, "find target", "kael'thas sunstrider") ? 0.0f : 1.0f;
+    return FindThreatTarget(bot, "kael'thas sunstrider") ? 0.0f : 1.0f;
 }
 
 float KaelthasSunstriderPrepareForPhase3Multiplier::GetValueInEncounter(Action* action)
@@ -465,14 +457,14 @@ float KaelthasSunstriderPrepareForPhase3Multiplier::GetValueInEncounter(Action* 
     if (dynamic_cast<KaelthasSunstriderHandleAdvisorRolesInPhase3Action*>(action))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 
     if (GetKaelthasTkPhase(kaelthas) != PHASE_ALL_ADVISORS)
         return 1.0f;
 
-    Unit* sanguinar = AI_VALUE2(Unit*, "find target", "lord sanguinar");
+    Unit* sanguinar = FindThreatTarget(bot, "lord sanguinar");
     if (PlayerbotAI::IsAssistHealOfIndex(bot, 0, true))
     {
         if (dynamic_cast<KaelthasSunstriderKiteThaladredAction*>(action))
@@ -502,7 +494,7 @@ float KaelthasSunstriderDelayDpsCooldownsMultiplier::GetValueInEncounter(Action*
     if (!IsDpsCooldownAction(bot, action))
         return 1.0f;
 
-    Unit* kaelthas = AI_VALUE2(Unit*, "find target", "kael'thas sunstrider");
+    Unit* kaelthas = FindThreatTarget(bot, "kael'thas sunstrider");
     if (!kaelthas)
         return 1.0f;
 

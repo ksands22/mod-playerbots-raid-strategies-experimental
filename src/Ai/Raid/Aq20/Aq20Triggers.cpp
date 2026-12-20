@@ -8,13 +8,14 @@
 #include "Aq20Helpers.h"
 #include "Aq20Utils.h"
 #include "EncounterHelpers.h"
+#include "ThreatHelpers.h"
 
 using namespace Aq20Helpers;
 using namespace EncounterHelpers;
 
 bool Aq20MoveToCrystalTrigger::IsActive()
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "ossirian the unscarred"))
+    if (Unit* boss = FindThreatTarget(bot, "ossirian the unscarred"))
     {
         if (boss->IsInCombat())
         {
@@ -62,7 +63,7 @@ bool Aq20KurinnaxxTankSwapTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "kurinnaxx");
+    Unit* boss = FindThreatTarget(bot, "kurinnaxx");
     Unit* victim = boss ? boss->GetVictim() : nullptr;
     if (!victim || victim == bot || GetAuraStacks(victim, SPELL_MORTAL_WOUND) < KURINNAXX_SWAP_STACKS)
         return false;
@@ -94,7 +95,7 @@ bool Aq20MoamDrainManaTrigger::IsActive()
             return false;
     }
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "moam");
+    Unit* boss = FindThreatTarget(bot, "moam");
     if (!boss || !boss->IsAlive() || IsMoamStoned(boss) || !boss->GetPower(POWER_MANA))
         return false;
 
@@ -111,7 +112,7 @@ bool Aq20AyamissLarvaTrigger::IsActive()
     if (!PlayerbotAI::IsMelee(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ayamiss the hunter");
+    Unit* boss = FindThreatTarget(bot, "ayamiss the hunter");
     if (!boss || boss->GetVictim() == bot)
         return false;
 
@@ -124,7 +125,7 @@ bool Aq20AyamissLarvaTrigger::IsActive()
 
 bool Aq20BuruChasedTrigger::IsActive()
 {
-    Unit* buru = AI_VALUE2(Unit*, "find target", "buru the gorger");
+    Unit* buru = FindThreatTarget(bot, "buru the gorger");
     return IsBuruEggPhase(buru) && buru->GetVictim() == bot &&
            GetNearestNpc(botAI, NPC_BURU_EGG, AQ20_ADD_SEARCH_DISTANCE) != nullptr;
 }

@@ -15,16 +15,25 @@ class VanillaDungeonMaraudonActionContext : public NamedObjectContext<Action>
 public:
     VanillaDungeonMaraudonActionContext()
     {
-        // Tinkerer Gizlock
+        creators["maraudon move away from poison shock"] =
+            &VanillaDungeonMaraudonActionContext::move_away_from_poison_shock;
+        creators["maraudon set pet stance"] = &VanillaDungeonMaraudonActionContext::set_pet_stance;
         creators["gizlock avoid dragon gun"] = &VanillaDungeonMaraudonActionContext::gizlock_avoid_dragon_gun;
-
-        // Princess Theradras
         creators["theradras avoid dust field"] = &VanillaDungeonMaraudonActionContext::theradras_avoid_dust_field;
     }
 
 private:
+    static Action* move_away_from_poison_shock(PlayerbotAI* botAI)
+    {
+        return new MaraudonMoveAwayFromPoisonShockAction(botAI);
+    }
+
+    static Action* set_pet_stance(PlayerbotAI* botAI) { return new MaraudonSetPetStanceAction(botAI); }
     static Action* gizlock_avoid_dragon_gun(PlayerbotAI* botAI) { return new GizlockAvoidDragonGunAction(botAI); }
-    static Action* theradras_avoid_dust_field(PlayerbotAI* botAI) { return new TheradrasAvoidDustFieldAction(botAI); }
+    static Action* theradras_avoid_dust_field(PlayerbotAI* botAI)
+    {
+        return new TheradrasAvoidDustFieldAction(botAI);
+    }
 };
 
 #endif

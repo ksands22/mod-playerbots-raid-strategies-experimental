@@ -7,6 +7,7 @@
 #include "ArcActions.h"
 #include "ArcShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace ArcShared;
 
@@ -14,7 +15,7 @@ using namespace ArcShared;
 
 bool DalliahAvoidWhirlwindAction::Execute(Event /*event*/)
 {
-    Unit* dalliah = AI_VALUE2(Unit*, "find target", "dalliah the doomsayer");
+    Unit* dalliah = FindThreatTarget(bot, "dalliah the doomsayer");
     if (!dalliah)
         return false;
 

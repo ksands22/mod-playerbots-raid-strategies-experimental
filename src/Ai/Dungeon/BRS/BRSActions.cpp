@@ -8,6 +8,7 @@
 #include "BRSHelpers.h"
 #include "BRSShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BRSShared;
 
@@ -15,7 +16,7 @@ using namespace BRSShared;
 
 bool RendAvoidWhirlwindAction::Execute(Event /*event*/)
 {
-    Unit* rend = AI_VALUE2(Unit*, "find target", "warchief rend blackhand");
+    Unit* rend = FindThreatTarget(bot, "warchief rend blackhand");
     if (!rend)
         return false;
 

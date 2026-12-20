@@ -8,6 +8,7 @@
 #include "BFActions.h"
 #include "BFShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace BFShared;
 
@@ -19,7 +20,7 @@ float KelidanBurningNovaMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<KelidanAvoidBurningNovaAction*>(action))
         return 1.0f;
 
-    Unit* kelidan = AI_VALUE2(Unit*, "find target", "keli'dan the breaker");
+    Unit* kelidan = FindThreatTarget(bot, "keli'dan the breaker");
     if (!kelidan || !kelidan->HasAura(SPELL_BURNING_NOVA))
         return 1.0f;
 

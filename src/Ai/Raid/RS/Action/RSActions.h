@@ -16,6 +16,7 @@
 #include "RSStrategy.h"
 #include "RSTriggers.h"
 #include "RtiTargetValue.h"
+#include "ThreatHelpers.h"
 #include "ThreatManager.h"
 #include "Timer.h"
 #include "Vehicle.h"
@@ -78,25 +79,25 @@ inline bool RsCastClassTaunt(PlayerbotAI* botAI, Player* bot, Unit* target)
     {
         case CLASS_PALADIN:
             if (threatReset)
-                bot->RemoveSpellCooldown(RS_SPELL_TAUNT_PALADIN, true);
+                bot->GetSpellHistory()->ResetCooldown(RS_SPELL_TAUNT_PALADIN, true);
             if (botAI->CastSpell("hand of reckoning", target))
                 return true;
             break;
         case CLASS_DEATH_KNIGHT:
             if (threatReset)
-                bot->RemoveSpellCooldown(RS_SPELL_TAUNT_DK, true);
+                bot->GetSpellHistory()->ResetCooldown(RS_SPELL_TAUNT_DK, true);
             if (botAI->CastSpell("dark command", target))
                 return true;
             break;
         case CLASS_DRUID:
             if (threatReset)
-                bot->RemoveSpellCooldown(RS_SPELL_TAUNT_DRUID, true);
+                bot->GetSpellHistory()->ResetCooldown(RS_SPELL_TAUNT_DRUID, true);
             if (botAI->CastSpell("growl", target))
                 return true;
             break;
         case CLASS_WARRIOR:
             if (threatReset)
-                bot->RemoveSpellCooldown(RS_SPELL_TAUNT_WARRIOR, true);
+                bot->GetSpellHistory()->ResetCooldown(RS_SPELL_TAUNT_WARRIOR, true);
             if (botAI->CastSpell("taunt", target))
                 return true;
             break;
@@ -125,14 +126,14 @@ inline float RsHalionBeamSignedDist(float px, float py, Unit* a, Unit* b)
 
 inline bool RsHalionEngaged(PlayerbotAI* botAI)
 {
-    Unit* boss = botAI->GetAiObjectContext()->GetValue<Unit*>("find target", "halion")->Get();
+    Unit* boss = FindThreatTarget(botAI->GetBot(), "halion");
     return boss && boss->IsAlive() && boss->IsInCombat() &&
            (boss->GetEntry() == NPC_HALION || boss->GetEntry() == NPC_TWILIGHT_HALION);
 }
 
 inline Unit* RsHalionPhase1Boss(PlayerbotAI* botAI)
 {
-    Unit* boss = botAI->GetAiObjectContext()->GetValue<Unit*>("find target", "halion")->Get();
+    Unit* boss = FindThreatTarget(botAI->GetBot(), "halion");
     if (!boss || !boss->IsAlive() || boss->GetEntry() != NPC_HALION)
         return nullptr;
 
@@ -152,7 +153,7 @@ inline bool RsHalionInTwilight(Player* bot)
 
 inline Unit* RsHalionFindBoss(PlayerbotAI* botAI, std::string const& name, uint32 entry)
 {
-    Unit* boss = botAI->GetAiObjectContext()->GetValue<Unit*>("find target", name)->Get();
+    Unit* boss = FindThreatTarget(botAI->GetBot(), name);
     if (boss && boss->IsAlive() && boss->GetEntry() == entry)
         return boss;
 

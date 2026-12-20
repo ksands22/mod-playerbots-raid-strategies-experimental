@@ -100,11 +100,42 @@ void RaidZulGurubStrategy::AppendTargetExclusions(GuidSet& exclusions, TargetVal
 
     // Arlokk's panthers respawn endlessly and Ohgan's death enrages Mandokir: tanks hold them,
     // the rest of the raid leaves them alone.
+    // Thekal's council revives a member 10s after it goes down unless all three are down: a member at
+    // its hold point is left alone while another is still above its own, so DoTs and bots off the
+    // skull don't push it under early.
+    bool const holdCouncil =
+        type == TargetValueExclusionType::DpsTarget || type == TargetValueExclusionType::DebuffTarget;
+    std::vector<Unit*> councilHeld;
+    uint8 councilCount = 0;
+    bool councilAboveHold = false;
+
     AiObjectContext* context = botAI->GetAiObjectContext();
     for (ObjectGuid const guid : AI_VALUE(GuidVector, "attackers"))
     {
         Unit* unit = botAI->GetUnit(guid);
-        if (unit && (unit->GetEntry() == NPC_ZULIAN_PROWLER || unit->GetEntry() == NPC_OHGAN))
+        if (!unit)
+            continue;
+
+        if (unit->GetEntry() == NPC_ZULIAN_PROWLER || unit->GetEntry() == NPC_OHGAN)
+        {
             exclusions.insert(guid);
+            continue;
+        }
+
+        float const holdPct = GetCouncilHoldPct(unit->GetEntry());
+        if (!holdCouncil || holdPct < 0.0f || !unit->IsAlive())
+            continue;
+
+        ++councilCount;
+        if (unit->GetHealthPct() > holdPct)
+            councilAboveHold = true;
+        else
+            councilHeld.push_back(unit);
     }
+
+    if (councilCount < 2 || !councilAboveHold)
+        return;
+
+    for (Unit* member : councilHeld)
+        exclusions.insert(member->GetGUID());
 }

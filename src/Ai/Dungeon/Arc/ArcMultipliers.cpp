@@ -8,6 +8,7 @@
 #include "ArcActions.h"
 #include "ArcShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 using namespace ArcShared;
 
@@ -21,7 +22,7 @@ float DalliahWhirlwindMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<DalliahAvoidWhirlwindAction*>(action))
         return 1.0f;
 
-    Unit* dalliah = AI_VALUE2(Unit*, "find target", "dalliah the doomsayer");
+    Unit* dalliah = FindThreatTarget(bot, "dalliah the doomsayer");
     if (!dalliah || !dalliah->HasAura(SPELL_DALLIAH_WHIRLWIND))
         return 1.0f;
 

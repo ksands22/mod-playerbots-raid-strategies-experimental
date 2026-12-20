@@ -7,6 +7,7 @@
 #include "UldExtraTriggers.h"
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 #include "UldExtraHelpers.h"
 
 using namespace EncounterHelpers;
@@ -28,7 +29,7 @@ bool UldOffTankAddTrigger::IsActive()
 bool UldIgnisConstructTrigger::IsActive()
 {
     // The off-tank drags its constructs into Scorch, then to the water.
-    if (!PlayerbotAI::IsAssistTankOfIndex(bot, 0, true) || !AI_VALUE2(Unit*, "find target", "ignis the furnace master"))
+    if (!PlayerbotAI::IsAssistTankOfIndex(bot, 0, true) || !FindThreatTarget(bot, "ignis the furnace master"))
         return false;
 
     constexpr float ARRIVAL_DISTANCE = 4.0f;
@@ -42,7 +43,7 @@ bool UldIgnisMeleeTrigger::IsActive()
     if (!PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* ignis = AI_VALUE2(Unit*, "find target", "ignis the furnace master");
+    Unit* ignis = FindThreatTarget(bot, "ignis the furnace master");
     return ignis && bot->GetVictim() == ignis;
 }
 
@@ -56,7 +57,7 @@ bool UldXtDebuffTrigger::IsActive()
 bool UldXtBotAddTrigger::IsActive()
 {
     // Ranged kill Scrapbots before they reach XT-002 to heal him, and Boombots away from the raid.
-    if (!PlayerbotAI::IsRangedDps(bot) || !AI_VALUE2(Unit*, "find target", "xt-002 deconstructor"))
+    if (!PlayerbotAI::IsRangedDps(bot) || !FindThreatTarget(bot, "xt-002 deconstructor"))
         return false;
 
     Unit* victim = bot->GetVictim();
@@ -74,7 +75,7 @@ bool UldAuriayaStackTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* auriaya = AI_VALUE2(Unit*, "find target", "auriaya");
+    Unit* auriaya = FindThreatTarget(bot, "auriaya");
     if (!auriaya || auriaya->GetVictim() == bot)
         return false;
 
@@ -111,7 +112,7 @@ bool UldAlgalonPhasePunchTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* algalon = AI_VALUE2(Unit*, "find target", "algalon the observer");
+    Unit* algalon = FindThreatTarget(bot, "algalon the observer");
     Unit* victim = algalon ? algalon->GetVictim() : nullptr;
     if (!victim || victim == bot || GetAuraStackAmount(victim, SPELL_PHASE_PUNCH) < PHASE_PUNCH_SWAP_STACKS)
         return false;
@@ -126,7 +127,7 @@ bool UldAlgalonBigBangTrigger::IsActive()
     if (PlayerbotAI::IsMainTank(bot) || bot->HasAuraType(SPELL_AURA_PHASE))
         return false;
 
-    Unit* algalon = AI_VALUE2(Unit*, "find target", "algalon the observer");
+    Unit* algalon = FindThreatTarget(bot, "algalon the observer");
     int32 remaining = 0;
     if (!IsCastingDifficultySpell(algalon, SPELL_BIG_BANG, &remaining) || remaining > BIG_BANG_ENTER_LEAD_MS)
         return false;
@@ -137,7 +138,7 @@ bool UldAlgalonBigBangTrigger::IsActive()
 bool UldAlgalonStarTrigger::IsActive()
 {
     // Ranged DPS kill the Collapsing Stars that make the Black Holes.
-    if (!PlayerbotAI::IsRangedDps(bot) || !AI_VALUE2(Unit*, "find target", "algalon the observer"))
+    if (!PlayerbotAI::IsRangedDps(bot) || !FindThreatTarget(bot, "algalon the observer"))
         return false;
 
     Unit* victim = bot->GetVictim();
@@ -154,14 +155,14 @@ bool UldRazorscaleMeleeTrigger::IsActive()
         return false;
 
     constexpr float RAZORSCALE_GROUNDED_Z = 440.0f;
-    Unit* razorscale = AI_VALUE2(Unit*, "find target", "razorscale");
+    Unit* razorscale = FindThreatTarget(bot, "razorscale");
     return razorscale && razorscale->GetPositionZ() < RAZORSCALE_GROUNDED_Z && bot->GetVictim() == razorscale;
 }
 
 bool UldXtVoidZoneTrigger::IsActive()
 {
     // Hard mode: Gravity Bomb leaves a Void Zone that guides get out of at once.
-    return AI_VALUE2(Unit*, "find target", "xt-002 deconstructor") &&
+    return FindThreatTarget(bot, "xt-002 deconstructor") &&
            GetNearestNpc(botAI, NPC_XT_VOID_ZONE, GetXtVoidZoneAvoidDistance());
 }
 
@@ -170,7 +171,7 @@ bool UldKologarnCrunchArmorTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* kologarn = AI_VALUE2(Unit*, "find target", "kologarn");
+    Unit* kologarn = FindThreatTarget(bot, "kologarn");
     Unit* victim = kologarn ? kologarn->GetVictim() : nullptr;
     if (!victim || victim == bot || GetCrunchArmorStacks(victim) < CRUNCH_ARMOR_SWAP_STACKS)
         return false;
@@ -185,7 +186,7 @@ bool UldThorimUnbalancingStrikeTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* thorim = AI_VALUE2(Unit*, "find target", "thorim");
+    Unit* thorim = FindThreatTarget(bot, "thorim");
     Unit* victim = thorim && thorim->IsHostileTo(bot) ? thorim->GetVictim() : nullptr;
     if (!victim || victim == bot || !victim->HasAura(SPELL_UNBALANCING_STRIKE))
         return false;
@@ -198,14 +199,14 @@ bool UldThorimSifFrostNovaTrigger::IsActive()
 {
     // Hard mode: guides get away from Sif before her Frost Nova lands.
     float safeDistance = 0.0f;
-    return AI_VALUE2(Unit*, "find target", "thorim") && GetSifInNovaRange(botAI, safeDistance);
+    return FindThreatTarget(bot, "thorim") && GetSifInNovaRange(botAI, safeDistance);
 }
 
 bool UldThorimSifBlizzardTrigger::IsActive()
 {
     // Hard mode: guides stay out of Sif's Blizzard as it moves around the arena.
     float safeDistance = 0.0f;
-    return AI_VALUE2(Unit*, "find target", "thorim") && GetSifBlizzardInRange(botAI, safeDistance);
+    return FindThreatTarget(bot, "thorim") && GetSifBlizzardInRange(botAI, safeDistance);
 }
 
 bool UldMimironFlamesTrigger::IsActive()
@@ -226,7 +227,7 @@ bool UldVezaxSaroniteVaporsTrigger::IsActive()
 {
     // Normal mode: guides kill each Saronite Vapor, so six never live at once to form the Animus. The
     // vapors never join the fight, so nothing else targets them.
-    if (!PlayerbotAI::IsRangedDps(bot) || IsUlduarHardMode(botAI) || !AI_VALUE2(Unit*, "find target", "general vezax"))
+    if (!PlayerbotAI::IsRangedDps(bot) || IsUlduarHardMode(botAI) || !FindThreatTarget(bot, "general vezax"))
         return false;
 
     Unit* vapors = GetNearestNpc(botAI, NPC_SARONITE_VAPORS, botAI->GetRange("spell"));
@@ -240,7 +241,7 @@ bool UldHodirToastyFireTrigger::IsActive()
         return false;
 
     if (GetAuraStackAmount(bot, SPELL_BITING_COLD) < BITING_COLD_FIRE_STACKS ||
-        !AI_VALUE2(Unit*, "find target", "hodir"))
+        !FindThreatTarget(bot, "hodir"))
         return false;
 
     constexpr float FIRE_STAND_DISTANCE = 3.0f;
@@ -252,7 +253,7 @@ bool UldHodirBitingColdTrigger::IsActive()
 {
     // Moving or jumping sheds Biting Cold; the raid cheat strips it instead.
     if (GetAuraStackAmount(bot, SPELL_BITING_COLD) < BITING_COLD_MOVE_STACKS ||
-        botAI->HasCheat(BotCheatMask::raid) || !AI_VALUE2(Unit*, "find target", "hodir"))
+        botAI->HasCheat(BotCheatMask::raid) || !FindThreatTarget(bot, "hodir"))
         return false;
 
     // Ranged and healers with a Toasty Fire go to it instead.
@@ -263,7 +264,7 @@ bool UldHodirBitingColdTrigger::IsActive()
 bool UldHodirIceBlockTrigger::IsActive()
 {
     // Ranged DPS break the Flash Freeze ice around frozen players and Hodir's helpers.
-    if (!PlayerbotAI::IsRangedDps(bot) || !AI_VALUE2(Unit*, "find target", "hodir"))
+    if (!PlayerbotAI::IsRangedDps(bot) || !FindThreatTarget(bot, "hodir"))
         return false;
 
     Unit* victim = bot->GetVictim();
@@ -278,7 +279,7 @@ bool UldHodirFrozenBlowsTrigger::IsActive()
 {
     // Frozen Blows turns his hits to Frost: the frost-resistance off-tank takes him while it lasts,
     // then the main tank takes him back.
-    Unit* hodir = AI_VALUE2(Unit*, "find target", "hodir");
+    Unit* hodir = FindThreatTarget(bot, "hodir");
     Player* offTank = GetGroupAssistTank(bot, 0);
     Player* mainTank = GetGroupMainTank(bot);
     if (!hodir || !offTank || !mainTank)
@@ -295,7 +296,7 @@ bool UldFreyaIronRootsTrigger::IsActive()
     if (PlayerbotAI::IsTank(bot) || PlayerbotAI::IsHeal(bot))
         return false;
 
-    if (!AI_VALUE2(Unit*, "find target", "freya") && !AI_VALUE2(Unit*, "find target", "elder ironbranch"))
+    if (!FindThreatTarget(bot, "freya") && !FindThreatTarget(bot, "elder ironbranch"))
         return false;
 
     Unit* victim = bot->GetVictim();
@@ -315,7 +316,7 @@ bool UldFreyaNaturesFuryTrigger::IsActive()
 
 bool UldFreyaSunBeamTrigger::IsActive()
 {
-    if (!AI_VALUE2(Unit*, "find target", "freya") && !AI_VALUE2(Unit*, "find target", "elder brightleaf"))
+    if (!FindThreatTarget(bot, "freya") && !FindThreatTarget(bot, "elder brightleaf"))
         return false;
 
     float safeDistance = 0.0f;
@@ -325,7 +326,7 @@ bool UldFreyaSunBeamTrigger::IsActive()
 bool UldMimironProximityMineTrigger::IsActive()
 {
     // Guides keep everyone off the mines Leviathan Mk II drops; the raid cheat clears them instead.
-    if (botAI->HasCheat(BotCheatMask::raid) || !AI_VALUE2(Unit*, "find target", "leviathan mk ii"))
+    if (botAI->HasCheat(BotCheatMask::raid) || !FindThreatTarget(bot, "leviathan mk ii"))
         return false;
 
     return GetNearestNpc(botAI, NPC_MIMIRON_PROXIMITY_MINE, MIMIRON_MINE_AVOID_DISTANCE) != nullptr;
@@ -335,7 +336,7 @@ bool UldYoggOminousCloudTrigger::IsActive()
 {
     // Touching a cloud adds a Guardian on top of Sara's own; guides keep clear of them in phase one.
     // The raid cheat has its own cloud handling. Sara can't be attacked in phase one, so she may be
-    // missing from the threat list "find target" reads; the clouds alone mark the encounter.
+    // missing from the threat list FindThreatTarget reads; the clouds alone mark the encounter.
     if (botAI->HasCheat(BotCheatMask::raid) || !bot->IsInCombat())
         return false;
 

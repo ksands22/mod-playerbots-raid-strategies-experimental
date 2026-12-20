@@ -11,6 +11,7 @@
 #include "Playerbots.h"
 #include "Spell.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <algorithm>
@@ -72,25 +73,25 @@ bool IccCastClassTaunt(Player* bot, PlayerbotAI* botAI, Unit* target)
     {
         case CLASS_PALADIN:
             if (threatReset)
-                bot->RemoveSpellCooldown(SPELL_TAUNT_PALADIN, true);
+                bot->GetSpellHistory()->ResetCooldown(SPELL_TAUNT_PALADIN, true);
             if (botAI->CastSpell("hand of reckoning", target))
                 return true;
             break;
         case CLASS_DEATH_KNIGHT:
             if (threatReset)
-                bot->RemoveSpellCooldown(SPELL_TAUNT_DK, true);
+                bot->GetSpellHistory()->ResetCooldown(SPELL_TAUNT_DK, true);
             if (botAI->CastSpell("dark command", target))
                 return true;
             break;
         case CLASS_DRUID:
             if (threatReset)
-                bot->RemoveSpellCooldown(SPELL_TAUNT_DRUID, true);
+                bot->GetSpellHistory()->ResetCooldown(SPELL_TAUNT_DRUID, true);
             if (botAI->CastSpell("growl", target))
                 return true;
             break;
         case CLASS_WARRIOR:
             if (threatReset)
-                bot->RemoveSpellCooldown(SPELL_TAUNT_WARRIOR, true);
+                bot->GetSpellHistory()->ResetCooldown(SPELL_TAUNT_WARRIOR, true);
             if (botAI->CastSpell("taunt", target))
                 return true;
             break;
@@ -233,10 +234,9 @@ bool IccAnyGroupMemberHasAura(Player* bot, uint32 spellId)
 
 bool IccAnyBloodPrincePresent(PlayerbotAI* botAI)
 {
-    auto* context = botAI->GetAiObjectContext();
-    return AI_VALUE2(Unit*, "find target", "prince valanar") ||
-           AI_VALUE2(Unit*, "find target", "prince taldaram") ||
-           AI_VALUE2(Unit*, "find target", "prince keleseth");
+    Player* bot = botAI->GetBot();
+    return FindThreatTarget(bot, "prince valanar") || FindThreatTarget(bot, "prince taldaram") ||
+           FindThreatTarget(bot, "prince keleseth");
 }
 
 Unit* IccGetInterruptTarget(PlayerbotAI* botAI)
@@ -260,7 +260,7 @@ Unit* IccGetInterruptTarget(PlayerbotAI* botAI)
     };
 
     auto* context = botAI->GetAiObjectContext();
-    Unit* deathwhisper = AI_VALUE2(Unit*, "find target", "lady deathwhisper");
+    Unit* deathwhisper = FindThreatTarget(botAI->GetBot(), "lady deathwhisper");
     if (isCasting(deathwhisper, SPELL_DEATHWHISPER_FROSTBOLT))
         return deathwhisper;
 

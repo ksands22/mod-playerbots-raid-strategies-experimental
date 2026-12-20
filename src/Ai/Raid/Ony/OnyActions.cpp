@@ -9,13 +9,15 @@
 #include "GenericSpellActions.h"
 #include "LastMovementValue.h"
 #include "MovementActions.h"
+#include "OnyHelpers.h"
 #include "OnyTriggers.h"
 #include "Playerbots.h"
 #include "PositionAction.h"
+#include "ThreatHelpers.h"
 
 bool RaidOnyxiaMoveToSideAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "onyxia");
+    Unit* boss = FindThreatTarget(bot, "onyxia");
     if (!boss)
         return false;
 
@@ -46,7 +48,7 @@ bool RaidOnyxiaMoveToSideAction::Execute(Event /*event*/)
 
 bool RaidOnyxiaSpreadOutAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "onyxia");
+    Unit* boss = FindThreatTarget(bot, "onyxia");
 
     if (!boss)
         return false;
@@ -72,7 +74,7 @@ bool RaidOnyxiaSpreadOutAction::Execute(Event /*event*/)
 
 bool RaidOnyxiaMoveToSafeZoneAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "onyxia");
+    Unit* boss = FindThreatTarget(bot, "onyxia");
     if (!boss)
         return false;
 
@@ -127,6 +129,17 @@ bool RaidOnyxiaKillWhelpsAction::Execute(Event /*event*/)
     // The core's whelps (11262) and mod-individual-progression's vanilla ones (301001).
     Unit* whelp = OnyxiaHelpers::GetOnyxianWhelp(botAI);
     return whelp && Attack(whelp);
+}
+
+bool OnyxiaStopAttackAction::Execute(Event /*event*/)
+{
+    Unit* onyxia = OnyxiaHelpers::FindOnyxia(bot);
+    return onyxia && OnyxiaHelpers::StopAttackingOnyxia(bot, *onyxia);
+}
+
+bool OnyxiaResetEncounterStateAction::Execute(Event /*event*/)
+{
+    return OnyxiaHelpers::ResetHoldState(bot->GetInstanceId());
 }
 
 bool OnyxiaAvoidEggsAction::Execute(Event /*event*/)

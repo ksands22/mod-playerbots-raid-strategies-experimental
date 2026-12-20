@@ -9,6 +9,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "SpellAuras.h"
+#include "ThreatHelpers.h"
 
 using namespace BlackwingLairHelpers;
 using namespace EncounterHelpers;
@@ -36,7 +37,7 @@ bool BwlSuppressionDeviceTrigger::IsActive()
 
 bool BwlRazorgoreNotMindControlledTrigger::IsActive()
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "razorgore the untamed"))
+    if (Unit* boss = FindThreatTarget(bot, "razorgore the untamed"))
         return !boss->HasAura(static_cast<uint32>(BlackwingLairSpells::SPELL_MINDCONTROL));
     return false;
 }
@@ -46,7 +47,7 @@ bool BwlRazorgoreNotMindControlledTrigger::IsActive()
 bool BwlVaelastraszPositioningTrigger::IsActive()
 {
     // Prevent non-tanks from rotating the boss while the tanks gain threat.
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "vaelastrasz the corrupt"))
+    if (Unit* boss = FindThreatTarget(bot, "vaelastrasz the corrupt"))
         return boss->GetVictim() != bot;
     return false;
 }
@@ -64,7 +65,7 @@ bool BwlBroodlordRangedTooCloseTrigger::IsActive()
     if (!PlayerbotAI::IsRanged(bot))
         return false;
 
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "broodlord lashlayer"))
+    if (Unit* boss = FindThreatTarget(bot, "broodlord lashlayer"))
     {
         // In case the bot pulled aggro, prevent it from kiting the boss through the room.
         if (boss->GetVictim() != bot)
@@ -77,7 +78,7 @@ bool BwlBroodlordRangedTooCloseTrigger::IsActive()
 
 bool BwlBlackDrakeNotVictimTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", bossName);
+    Unit* boss = FindThreatTarget(bot, bossName);
     if (!boss)
         return false;
 
@@ -91,7 +92,7 @@ bool BwlFiremawFlameBuffetTrigger::IsActive()
     if (!PlayerbotAI::IsDps(bot) || PlayerbotAI::IsTank(bot) || !HasFlameBuffetHideStacks(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "firemaw");
+    Unit* boss = FindThreatTarget(bot, "firemaw");
     return boss && IsSpotInSightOf(boss, bot, bot->GetPosition());
 }
 
@@ -100,7 +101,7 @@ bool BwlFiremawHealerPositionTrigger::IsActive()
     if (!PlayerbotAI::IsHeal(bot) || PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "firemaw");
+    Unit* boss = FindThreatTarget(bot, "firemaw");
     Unit* tank = boss ? boss->GetVictim() : nullptr;
     if (!tank || tank == bot)
         return false;
@@ -118,7 +119,7 @@ bool BwlEbonrocShadowOnOtherTankTrigger::IsActive()
     if (bot->HasAura(shadow))
         return false;
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ebonroc");
+    Unit* boss = FindThreatTarget(bot, "ebonroc");
     Unit* victim = boss ? boss->GetVictim() : nullptr;
     Aura const* curse = victim && victim != bot ? victim->GetAura(shadow) : nullptr;
     if (!curse)
@@ -159,7 +160,7 @@ bool BwlChromaggusOffTankTrigger::IsActive()
     if (!PlayerbotAI::IsTank(bot))
         return false;
 
-    Unit* chromaggus = AI_VALUE2(Unit*, "find target", "chromaggus");
+    Unit* chromaggus = FindThreatTarget(bot, "chromaggus");
     Unit* victim = chromaggus ? chromaggus->GetVictim() : nullptr;
     Player* victimPlayer = victim ? victim->ToPlayer() : nullptr;
     if (!victimPlayer || PlayerbotAI::IsTank(victimPlayer))
@@ -174,8 +175,12 @@ bool BwlChromaggusOffTankTrigger::IsActive()
 
 bool BwlNefarianPositioningTrigger::IsActive()
 {
+    // A DPS or tank on a Bone Construct has to reach it, wherever it stands around him.
+    if (!PlayerbotAI::IsHeal(bot) && IsBoneConstruct(AI_VALUE(Unit*, "current target")))
+        return false;
+
     // Prevent non-tanks from rotating the boss while the tanks gain threat.
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "nefarian"))
+    if (Unit* boss = FindThreatTarget(bot, "nefarian"))
         return boss->GetVictim() != bot;
     return false;
 }
@@ -202,10 +207,10 @@ bool BwlNefarianCorruptedTotemTrigger::IsActive()
 
 bool BwlDeathTalonWyrmguardTankTrigger::IsActive()
 {
-    return PlayerbotAI::IsTank(bot) && AI_VALUE2(Unit*, "find target", "death talon wyrmguard");
+    return PlayerbotAI::IsTank(bot) && FindThreatTarget(bot, "death talon wyrmguard");
 }
 
 bool BwlDeathTalonWyrmguardRangedTrigger::IsActive()
 {
-    return PlayerbotAI::IsRanged(bot) && AI_VALUE2(Unit*, "find target", "death talon wyrmguard");
+    return PlayerbotAI::IsRanged(bot) && FindThreatTarget(bot, "death talon wyrmguard");
 }

@@ -11,6 +11,7 @@
 #include "RtiTargetValue.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "ThreatHelpers.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -42,7 +43,7 @@ bool McMoveFromGroupAction::Execute(Event /*event*/)
 
 bool McMoveFromBaronGeddonAction::Execute(Event /*event*/)
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "baron geddon"))
+    if (Unit* boss = FindThreatTarget(bot, "baron geddon"))
     {
         float distToTravel = INFERNO_DISTANCE - bot->GetDistance2d(boss);
         if (distToTravel > 0)
@@ -59,7 +60,7 @@ bool McMoveFromBaronGeddonAction::Execute(Event /*event*/)
 
 bool McShazzrahMoveAwayAction::Execute(Event /*event*/)
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "shazzrah"))
+    if (Unit* boss = FindThreatTarget(bot, "shazzrah"))
     {
         float distToTravel = ARCANE_EXPLOSION_DISTANCE - bot->GetDistance2d(boss);
         if (distToTravel > 0)
@@ -123,7 +124,7 @@ bool McMoveFromLavaAction::Execute(Event /*event*/)
 
 bool McGolemaggBackOffAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "golemagg the incinerator");
+    Unit* boss = FindThreatTarget(bot, "golemagg the incinerator");
     if (!boss)
         return false;
 
@@ -140,7 +141,7 @@ bool McGolemaggBackOffAction::Execute(Event /*event*/)
 
 bool McGolemaggMarkBossAction::Execute(Event /*event*/)
 {
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "golemagg the incinerator"))
+    if (Unit* boss = FindThreatTarget(bot, "golemagg the incinerator"))
     {
         if (Group* group = bot->GetGroup())
         {
@@ -203,7 +204,7 @@ bool McGolemaggTankAction::FindCoreRagers(Unit*& coreRager1, Unit*& coreRager2) 
 bool McGolemaggMainTankAttackGolemaggAction::Execute(Event /*event*/)
 {
     // At this point, we know we are not the last living tank in the group.
-    if (Unit* boss = AI_VALUE2(Unit*, "find target", "golemagg the incinerator"))
+    if (Unit* boss = FindThreatTarget(bot, "golemagg the incinerator"))
     {
         Unit* coreRager1;
         Unit* coreRager2;
@@ -229,7 +230,7 @@ bool McGolemaggHealerPositionAction::Execute(Event /*event*/)
 
 bool McGolemaggAssistTankAttackCoreRagerAction::Execute(Event event)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "golemagg the incinerator");
+    Unit* boss = FindThreatTarget(bot, "golemagg the incinerator");
     if (!boss)
         return false;
 
@@ -377,20 +378,27 @@ bool McSulfuronInterruptDarkMendingAction::Execute(Event /*event*/)
 
 bool McMajordomoStopAttackingAction::Execute(Event /*event*/)
 {
-    if (!GetReflectedAttackTarget(bot))
-        return false;
+    // Stop only what the shield punishes: a wand or a heal in another slot keeps going.
+    bool stopped = false;
+    int32 const slot = GetShieldedCastSlot(bot);
+    if (slot >= 0)
+    {
+        bot->InterruptSpell(static_cast<CurrentSpellTypes>(slot), false);
+        stopped = true;
+    }
 
-    if (PlayerbotAI::IsCaster(bot))
-        bot->CastStop();
-    else
+    if (IsSwingingIntoDamageShield(bot))
+    {
         bot->AttackStop();
+        stopped = true;
+    }
 
-    return true;
+    return stopped;
 }
 
 bool McRagnarosMoveAwayAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ragnaros");
+    Unit* boss = FindThreatTarget(bot, "ragnaros");
     if (!boss)
         return false;
 
@@ -403,7 +411,7 @@ bool McRagnarosMoveAwayAction::Execute(Event /*event*/)
 
 bool McRagnarosSpreadAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ragnaros");
+    Unit* boss = FindThreatTarget(bot, "ragnaros");
     Player* nearest = GetNearestPlayerInRadius(bot, RAGNAROS_SPREAD_DISTANCE);
     if (!boss || !nearest)
         return false;
@@ -432,7 +440,7 @@ bool McRagnarosSpreadAction::Execute(Event /*event*/)
 
 bool McRagnarosMeleeStepOutAction::Execute(Event /*event*/)
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "ragnaros");
+    Unit* boss = FindThreatTarget(bot, "ragnaros");
     if (!boss)
         return false;
 

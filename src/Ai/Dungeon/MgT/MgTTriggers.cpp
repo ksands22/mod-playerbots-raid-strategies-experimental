@@ -9,6 +9,7 @@
 #include "EncounterHelpers.h"
 #include "MgTShared.h"
 #include "Playerbots.h"
+#include "ThreatHelpers.h"
 
 bool MgTCrystalActiveTrigger::IsActive()
 {
@@ -127,5 +128,5 @@ bool MgTGravityLapseTrigger::IsActive()
 bool MgTVexallusActiveTrigger::IsActive()
 {
     return EncounterHelpers::IsMechanicTrackerBot(bot, MagistersTerrace::MAP_MAGISTERS_TERRACE) &&
-           AI_VALUE2(Unit*, "find target", "vexallus");
+           FindThreatTarget(bot, "vexallus");
 }

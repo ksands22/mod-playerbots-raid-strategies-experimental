@@ -8,6 +8,7 @@
 #include "Playerbots.h"
 #include "SLActions.h"
 #include "SLShared.h"
+#include "ThreatHelpers.h"
 
 using namespace SLShared;
 
@@ -19,7 +20,7 @@ float MurmurSonicBoomMultiplier::GetValue(Action* action)
     if (!dynamic_cast<MovementAction*>(action) || dynamic_cast<MurmurAvoidSonicBoomAction*>(action))
         return 1.0f;
 
-    if (!IsCastingSonicBoom(AI_VALUE2(Unit*, "find target", "murmur")))
+    if (!IsCastingSonicBoom(FindThreatTarget(bot, "murmur")))
         return 1.0f;
 
     return 0.0f;

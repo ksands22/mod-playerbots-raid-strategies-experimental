@@ -5,7 +5,6 @@
  */
 
 #include "TOCStrategy.h"
-
 #include "TOCMultipliers.h"
 
 void WotlkDungeonToCStrategy::InitTriggers(std::vector<TriggerNode*>& triggers)

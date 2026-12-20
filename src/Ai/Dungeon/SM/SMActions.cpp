@@ -8,6 +8,7 @@
 #include "EncounterHelpers.h"
 #include "Playerbots.h"
 #include "SMShared.h"
+#include "ThreatHelpers.h"
 
 using namespace EncounterHelpers;
 using namespace SMShared;
@@ -16,7 +17,7 @@ using namespace SMShared;
 
 bool DoanAvoidDetonationAction::Execute(Event /*event*/)
 {
-    Unit* doan = AI_VALUE2(Unit*, "find target", "arcanist doan");
+    Unit* doan = FindThreatTarget(bot, "arcanist doan");
     if (!doan)
         return false;
 
@@ -33,7 +34,7 @@ bool DoanAvoidDetonationAction::Execute(Event /*event*/)
 
 bool HerodAvoidWhirlwindAction::Execute(Event /*event*/)
 {
-    Unit* herod = AI_VALUE2(Unit*, "find target", "herod");
+    Unit* herod = FindThreatTarget(bot, "herod");
     if (!herod)
         return false;
 
@@ -49,5 +50,5 @@ bool HerodAvoidWhirlwindAction::Execute(Event /*event*/)
 // After she resurrects Mograine, Whitemane heals him and mind controls, so DPS kills her first
 bool WhitemaneMarkBossAction::Execute(Event /*event*/)
 {
-    return MarkTargetWithSkull(bot, AI_VALUE2(Unit*, "find target", "high inquisitor whitemane"));
+    return MarkTargetWithSkull(bot, FindThreatTarget(bot, "high inquisitor whitemane"));
 }

@@ -6,10 +6,11 @@
 
 #include "OSTriggers.h"
 #include "SharedDefines.h"
+#include "ThreatHelpers.h"
 
 bool SartharionTankTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sartharion");
+    Unit* boss = FindThreatTarget(bot, "sartharion");
     if (!boss) { return false; }
 
     return PlayerbotAI::IsTank(bot);
@@ -19,7 +20,7 @@ bool FlameTsunamiTrigger::IsActive()
 {
     if (PlayerbotAI::IsTank(bot)) { return false; }
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sartharion");
+    Unit* boss = FindThreatTarget(bot, "sartharion");
     if (!boss) { return false; }
 
     GuidVector npcs = AI_VALUE(GuidVector, "nearest hostile npcs");
@@ -41,8 +42,8 @@ bool FlameTsunamiTrigger::IsActive()
 bool TwilightFissureTrigger::IsActive()
 {
     // Shadow Fissure comes from the drakes, with or without Sartharion.
-    if (!AI_VALUE2(Unit*, "find target", "sartharion") && !AI_VALUE2(Unit*, "find target", "tenebron") &&
-        !AI_VALUE2(Unit*, "find target", "shadron") && !AI_VALUE2(Unit*, "find target", "vesperon"))
+    if (!FindThreatTarget(bot, "sartharion") && !FindThreatTarget(bot, "tenebron") &&
+        !FindThreatTarget(bot, "shadron") && !FindThreatTarget(bot, "vesperon"))
         return false;
 
     GuidVector npcs = AI_VALUE(GuidVector, "nearest hostile npcs");
@@ -63,7 +64,7 @@ bool TwilightFissureTrigger::IsActive()
 
 bool SartharionDpsTrigger::IsActive()
 {
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sartharion");
+    Unit* boss = FindThreatTarget(bot, "sartharion");
     if (!boss) { return false; }
 
     return PlayerbotAI::IsDps(bot);
@@ -73,12 +74,12 @@ bool SartharionMeleePositioningTrigger::IsActive()
 {
     if (!PlayerbotAI::IsMelee(bot) || !PlayerbotAI::IsDps(bot)) { return false; }
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sartharion");
+    Unit* boss = FindThreatTarget(bot, "sartharion");
     if (!boss) { return false; }
 
-    Unit* shadron = AI_VALUE2(Unit*, "find target", "shadron");
-    Unit* tenebron = AI_VALUE2(Unit*, "find target", "tenebron");
-    Unit* vesperon = AI_VALUE2(Unit*, "find target", "vesperon");
+    Unit* shadron = FindThreatTarget(bot, "shadron");
+    Unit* tenebron = FindThreatTarget(bot, "tenebron");
+    Unit* vesperon = FindThreatTarget(bot, "vesperon");
 
     return !(shadron || tenebron || vesperon);
 }
@@ -127,7 +128,7 @@ bool TwilightPortalEnterTrigger::IsActive()
         return false;
     }
 
-    Unit* boss = AI_VALUE2(Unit*, "find target", "sartharion");
+    Unit* boss = FindThreatTarget(bot, "sartharion");
     if (!boss) { return false; }
 
     // With drakes up, Shadron's Acolyte shields Sartharion; this is the leftover Acolyte.
@@ -143,7 +144,7 @@ bool TwilightPortalExitTrigger::IsActive()
 bool DrakeMeleePositioningTrigger::IsActive()
 {
     // A drake fought on its own breathes in front: melee stand behind it.
-    if (!PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot) || AI_VALUE2(Unit*, "find target", "sartharion"))
+    if (!PlayerbotAI::IsMelee(bot) || PlayerbotAI::IsTank(bot) || FindThreatTarget(bot, "sartharion"))
         return false;
 
     Unit* target = AI_VALUE(Unit*, "current target");
